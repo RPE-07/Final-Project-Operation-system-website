@@ -9,7 +9,7 @@
   </div>
   <h1>Analyzing OpenStack system behavior through <em>log data</em></h1>
   <p class="dek">
-    We examine real OpenStack service logs (Nova API, Compute, and Scheduler) across three research questions—investigating service event distributions, temporal activity patterns, and anomaly detection rules to pinpoint periods of system stress or failure.
+    We examine real OpenStack service logs (Nova API, Compute, and Scheduler) across three research questions investigating service event distributions, temporal activity patterns, and anomaly detection rules to pinpoint periods of system stress or failure.
   </p>
   <div class="hero-meta">
     <span><strong>Dataset</strong> OpenStack_2k.log (Real system trace)</span>
@@ -57,7 +57,7 @@
   <div class="section-kicker">02 / DATA</div>
   <h2>Dataset and preparation</h2>
   <p>
-    For this analysis, we use the real-world OpenStack cloud infrastructure log dataset from Loghub (<code>OpenStack_2k</code>)[cite: 2]. Each record is parsed into structured fields—<code>LineId</code>, <code>Logrecord</code> (source log file), <code>Date</code>, <code>Time</code>, <code>Pid</code>, <code>Level</code>, <code>Component</code>, <code>ADDR</code> (request context), <code>Content</code>, <code>EventId</code>, and <code>EventTemplate</code>—and mapped directly to the three research questions (RQs) governing VM lifecycle operations, resource management, and system reliability[cite: 2, 3, 4]. Because this 2,000-line benchmark slice captures a ~15-minute operational window across Nova services, the event distribution reflects authentic cloud workloads alongside routine API polling[cite: 2].
+    For this analysis, we use the OpenStack cloud infrastructure log dataset from Loghub (<code>OpenStack_2k</code>). Each record is parsed into structured fields<code>LineId</code>, <code>Logrecord</code> (source log file), <code>Date</code>, <code>Time</code>, <code>Pid</code>, <code>Level</code>, <code>Component</code>, <code>ADDR</code> (request context), <code>Content</code>, <code>EventId</code>, and <code>EventTemplate</code>and mapped directly to the three research questions (RQs) governing VM lifecycle operations, resource management, and system reliability. Because this 2,000-line benchmark slice captures a ~15-minute operational window across Nova services, the event distribution reflects authentic cloud workloads alongside routine API polling.
   </p>
   <div class="stats">
     <div><b>2,000</b><span>Total log records (43 templates)</span></div>
@@ -70,11 +70,11 @@
       <h3>Data profile &amp; RQ mapping</h3>
       <dl class="details">
         <dt>Source &amp; window</dt>
-        <dd>Loghub <code>OpenStack_2k</code> — 16 May 2017, 00:00:00.008–00:14:47.687[cite: 2]</dd>
+        <dd>Loghub <code>OpenStack_2k</code> — 16 May 2017, 00:00:00.008–00:14:47.687</dd>
         <dt>Components &amp; levels</dt>
-        <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)[cite: 2]</dd>
+        <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)</dd>
         <dt>RQ1 &amp; RQ2 scope</dt>
-        <dd><strong>367</strong> VM lifecycle/instance events (<code>E3–E5</code>, <code>E7–E9</code>, <code>E11–E15</code>, <code>E20–E23</code>); <strong>213</strong> resource claim &amp; tracker records (<code>E1</code>, <code>E2</code>, <code>E6</code>, <code>E10</code>, <code>E16–E19</code>, <code>E28</code>, <code>E32</code>, <code>E41</code>)</dd>
+        <dd><strong>367</strong> VM lifecycle/instance events, resource claim &amp; tracker records </dd>
         <dt>RQ3 scope (Reliability)</dt>
         <dd><strong>175</strong> records combining <strong>98</strong> anomalies/warnings (31 <code>WARNING</code>, 41 HTTP <code>404</code>, 21 WSGI exceptions, 5 sync mismatches) and <strong>77</strong> state-sync/audit checks</dd>
       </dl>
@@ -82,7 +82,7 @@
     <div class="aside-card">
       <h3>Preprocessing &amp; RQ alignment notes</h3>
       <p>
-        Raw log lines from <a href="https://github.com/logpai/loghub/tree/master/OpenStack">Loghub OpenStack</a> were joined with the Drain-parsed structured dataset (<code>OpenStack_2k.log_structured.csv</code>)[cite: 2]. Following standard log-analysis principles—correlating timestamps across services and inspecting <code>INFO</code> payloads rather than relying solely on severity flags—records are grouped into non-exclusive RQ subsets (overlapping where state-sync events affect both lifecycle and reliability)[cite: 3, 4]. The remaining records represent background API/metadata polling (<code>E25</code>, <code>E26</code>) and image cache checks (<code>E27</code>, <code>E29</code>, <code>E34–E37</code>)[cite: 2].
+        Raw log lines from <a href="https://github.com/logpai/loghub/tree/master/OpenStack">Loghub OpenStack</a> were joined with the Drain-parsed structured dataset (<code>OpenStack_2k.log_structured.csv</code>). Following standard log-analysis principles correlating timestamps across services and inspecting <code>INFO</code> payloads rather than relying solely on severity flags records are grouped into non-exclusive RQ subsets (overlapping where state-sync events affect both lifecycle and reliability). The remaining records represent background API/metadata polling  and image cache checks .
       </p>
     </div>
   </div>
@@ -103,5 +103,5 @@ pip install -r requirements.txt
 python scripts/make_sample.py
 python -m src.analyze --input data/sample/illustrative_logs.csv --output docs/figures
 python -m unittest discover -s tests -v</code></pre><p class="subtle-note">On Windows, activate the environment with <code>.venv\Scripts\activate</code>. The CSV reader expects the demonstration format; raw Loghub data require separate parsing.</p><p><a class="pill-link" href="figures/summary.json">View generated metrics ↗</a> <a class="pill-link" href="https://github.com/isackf/oseeb310-final-report-page">Repository and README ↗</a></p></section>
-<section class="report-section" id="references"><div class="section-kicker">09 / REFERENCES</div><h2>References and team contributions</h2><ol class="refs"><li><a href="https://github.com/logpai/loghub">Loghub</a> — public collection of system logs; suggested source for student investigations, <strong>not used to produce the charts on this website</strong>.</li><li><a href="https://pandas.pydata.org/docs/">Pandas documentation</a> — dataframe operations and temporal aggregation.</li><li><a href="https://matplotlib.org/stable/">Matplotlib documentation</a> — charts and exported figures.</li></ol><div class="aside-card"><h3>Team contributions</h3><p>In an actual group submission, state each member’s specific contribution, including data preparation, coding, experiments, interpretation, and documentation.</p><p>Include all group members and distinguish their responsibilities.</p></div></section>
+<section class="report-section" id="references"><div class="section-kicker">09 / REFERENCES</div><h2>References and team contributions</h2><ol class="refs"><li><a href="https://github.com/logpai/loghub">Loghub</a> public collection of system logs; suggested source for student investigations, <strong>not used to produce the charts on this website</strong>.</li><li><a href="https://pandas.pydata.org/docs/">Pandas documentation</a> dataframe operations and temporal aggregation.</li><li><a href="https://matplotlib.org/stable/">Matplotlib documentation</a>  charts and exported figures.</li></ol><div class="aside-card"><h3>Team contributions</h3><p>In an actual group submission, state each member’s specific contribution, including data preparation, coding, experiments, interpretation, and documentation.</p><p>Include all group members and distinguish their responsibilities.</p></div></section>
 <footer><span>OS Final Project · Teaching demonstration</span><span>Operating Systems · Example final-project report</span></footer></div></main></body></html>
