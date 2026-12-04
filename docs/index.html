@@ -52,7 +52,42 @@
   
   <p class="subtle-note">These questions guide the analyses presented below.</p>
 </section>
-<section class="report-section" id="dataset"><div class="section-kicker">02 / DATA</div><h2>Dataset and preparation</h2><p>For this example, we generated a small log dataset with a fixed random seed so that the analysis can be reproduced. Each record contains a <code>timestamp</code>, <code>service</code>, <code>level</code>, <code>event</code>, and <code>message</code>. Because these entries are simulated, their frequencies and timing should not be taken as typical of a production system.</p><div class="stats"><div><b>5,325</b><span>Log records</span></div><div><b>5</b><span>Illustrative services</span></div><div><b>415</b><span>Error-level events</span></div><div><b>3</b><span>Flagged hours</span></div></div><div class="two-col"><div><h3>Data profile</h3><dl class="details"><dt>Source</dt><dd>Locally generated synthetic CSV</dd><dt>Time coverage</dt><dd>12–18 January 2026 (illustrative)</dd><dt>Generator</dt><dd><code>scripts/make_sample.py</code></dd><dt>Random seed</dt><dd>42</dd></dl></div><div class="aside-card"><h3>Using a real dataset</h3><p>For the final project, use the exact source, time coverage, fields, and preprocessing decisions for your chosen dataset. Possible sources include <a href="https://github.com/logpai/loghub/tree/master/Linux">Loghub Linux</a> or <a href="https://github.com/logpai/loghub/tree/master/OpenStack">Loghub OpenStack</a>.</p></div></div></section>
+
+<section class="report-section" id="dataset">
+  <div class="section-kicker">02 / DATA</div>
+  <h2>Dataset and preparation</h2>
+  <p>
+    For this analysis, we use the real-world OpenStack cloud infrastructure log dataset from Loghub (<code>OpenStack_2k</code>). Each record is parsed into structured fields including <code>LineId</code>, <code>Logrecord</code> (source log file), <code>Date</code>, <code>Time</code>, <code>Pid</code>, <code>Level</code>, <code>Component</code>, <code>ADDR</code> (request context), <code>Content</code>, <code>EventId</code>, and <code>EventTemplate</code>. Because this 2,000-line benchmark slice captures a ~15-minute operational window across Nova services, the observed event frequencies reflect real VM lifecycle and API polling workloads rather than synthetic distributions.
+  </p>
+  <div class="stats">
+    <div><b>2,000</b><span>Log records</span></div>
+    <div><b>10</b><span>Nova components (3 log files)</span></div>
+    <div><b>31</b><span>Warning-level events (0 errors)</span></div>
+    <div><b>43</b><span>Distinct event templates</span></div>
+  </div>
+  <div class="two-col">
+    <div>
+      <h3>Data profile</h3>
+      <dl class="details">
+        <dt>Source</dt>
+        <dd>Loghub OpenStack (<code>OpenStack_2k.log</code> &amp; structured CSV)</dd>
+        <dt>Time coverage</dt>
+        <dd>16 May 2017, 00:00:00.008–00:14:47.687[cite: 2]</dd>
+        <dt>Log sources</dt>
+        <dd><code>nova-api</code>, <code>nova-compute</code>, <code>nova-scheduler</code>[cite: 2]</dd>
+        <dt>Severity split</dt>
+        <dd>1,969 <code>INFO</code> / 31 <code>WARNING</code>[cite: 2]</dd>
+      </dl>
+    </div>
+    <div class="aside-card">
+      <h3>Preprocessing &amp; notes</h3>
+      <p>
+        Raw log lines from <a href="https://github.com/logpai/loghub/tree/master/OpenStack">Loghub OpenStack</a> were combined with the Drain-parsed structured dataset (<code>OpenStack_2k.log_structured.csv</code>)[cite: 2]. Note that this sample contains no <code>ERROR</code>-level logs; anomaly and issue detection focuses on <code>WARNING</code> events (such as unknown base files in <code>imagecache</code>) and HTTP <code>404</code> exceptions[cite: 2].
+      </p>
+    </div>
+  </div>
+</section>
+
 <section class="report-section" id="methods"><div class="section-kicker">03 / APPROACH</div><h2>Methodology</h2><p>We first check that the expected fields are present and the timestamps can be read. We then calculate event counts by service, severity, and hour. Finally, we examine the distribution of error messages and mark hours with unusually high counts according to a simple rule.</p><div class="pipeline"><div><span>1</span><strong>Read</strong><small>Input CSV</small></div><i>→</i><div><span>2</span><strong>Validate</strong><small>Fields, timestamps</small></div><i>→</i><div><span>3</span><strong>Aggregate</strong><small>Counts per hour</small></div><i>→</i><div><span>4</span><strong>Interpret</strong><small>Plots &amp; limitations</small></div></div><div class="method-note"><strong>Rule used to flag high-error periods</strong><p>An hour is flagged when it contains <strong>more than 12 ERROR records</strong>. We use this fixed threshold to demonstrate the method; it has not been validated as a failure-detection threshold.</p></div></section>
 <section class="report-section" id="results"><div class="section-kicker">04 / RESULTS</div><h2>Results and analysis</h2><p>We organized the results around the two research questions. The first three figures describe overall activity; the final two focus on the timing of error messages and the intervals selected for closer examination.</p><div class="figure-list"><article class="figure-card" id="figure-01"><div class="figure-top"><span class="figure-no">FIGURE 01 / 05</span><span class="figure-tag">System activity</span></div><h3>Which services are most active?</h3><a href="figures/01_events_by_service.png" target="_blank" aria-label="Open figure 01 full size"><img src="figures/01_events_by_service.png" loading="lazy" alt="Which services are most active?: plot generated from illustrative synthetic log data"></a><p class="caption">The number of messages differs across the five simulated services. This is useful for describing where logging activity is concentrated, but it does not tell us which service is most reliable. A service that records routine activity frequently can have a higher count without experiencing more faults.</p><a class="text-link" href="figures/01_events_by_service.png" target="_blank">View full-size figure ↗</a></article>
 <article class="figure-card" id="figure-02"><div class="figure-top"><span class="figure-no">FIGURE 02 / 05</span><span class="figure-tag">Temporal patterns</span></div><h3>When does activity increase?</h3><a href="figures/02_events_over_time.png" target="_blank" aria-label="Open figure 02 full size"><img src="figures/02_events_over_time.png" loading="lazy" alt="When does activity increase?: plot generated from illustrative synthetic log data"></a><p class="caption">The hourly counts change across the observation period, including several clear peaks. These peaks were deliberately introduced when the sample was generated. In a real dataset, we would examine the messages around each peak before discussing possible changes in workload or service behavior.</p><a class="text-link" href="figures/02_events_over_time.png" target="_blank">View full-size figure ↗</a></article>
