@@ -164,7 +164,71 @@
 </section>
 
 
-<section class="report-section" id="methods"><div class="section-kicker">03 / APPROACH</div><h2>Methodology</h2><p>We first check that the expected fields are present and the timestamps can be read. We then calculate event counts by service, severity, and hour. Finally, we examine the distribution of error messages and mark hours with unusually high counts according to a simple rule.</p><div class="pipeline"><div><span>1</span><strong>Read</strong><small>Input CSV</small></div><i>→</i><div><span>2</span><strong>Validate</strong><small>Fields, timestamps</small></div><i>→</i><div><span>3</span><strong>Aggregate</strong><small>Counts per hour</small></div><i>→</i><div><span>4</span><strong>Interpret</strong><small>Plots &amp; limitations</small></div></div><div class="method-note"><strong>Rule used to flag high-error periods</strong><p>An hour is flagged when it contains <strong>more than 12 ERROR records</strong>. We use this fixed threshold to demonstrate the method; it has not been validated as a failure-detection threshold.</p></div></section>
+
+<section class="report-section" id="methods">
+  <div class="section-kicker">03 / APPROACH</div>
+  <h2>Methodology</h2>
+
+  <p>
+    This analysis uses Python, Pandas, and Matplotlib to examine the
+    OpenStack log records. First, the raw logs are read and validated by
+    extracting timestamps, severity levels, components, and message contents.
+    The records are then grouped and analyzed according to the three research
+    questions. API and metadata activities are examined through request
+    methods, endpoints, response statuses, and timestamps. VM and resource
+    management activities are studied by examining compute-related components
+    and their log messages. Finally, warnings, HTTP 404 responses, and
+    exception messages are counted and reviewed to identify recurring
+    abnormal events. The results are presented using summary tables and
+    visualizations.
+  </p>
+
+  <div class="pipeline">
+    <div>
+      <span>1</span>
+      <strong>Read &amp; Validate</strong>
+      <small>Parse log fields</small>
+    </div>
+    <i>→</i>
+    <div>
+      <span>2</span>
+      <strong>RQ1 Analysis</strong>
+      <small>API &amp; metadata</small>
+    </div>
+    <i>→</i>
+    <div>
+      <span>3</span>
+      <strong>RQ2 Analysis</strong>
+      <small>VM &amp; resources</small>
+    </div>
+    <i>→</i>
+    <div>
+      <span>4</span>
+      <strong>RQ3 Analysis</strong>
+      <small>Warnings &amp; anomalies</small>
+    </div>
+    <i>→</i>
+    <div>
+      <span>5</span>
+      <strong>Interpret</strong>
+      <small>Tables &amp; charts</small>
+    </div>
+  </div>
+
+  <div class="method-note">
+    <strong>Analysis criteria</strong>
+    <p>
+      API and metadata activities are identified using their corresponding
+      Nova components. VM and resource activities are identified using
+      compute-related components, including the resource tracker and Libvirt.
+      Abnormal events are examined through WARNING-level records, HTTP 404
+      responses, and selected exception messages. These categories may
+      overlap because one request can generate more than one relevant log
+      record. The analysis describes patterns in the available logs and does
+      not automatically classify an event as a system failure.
+    </p>
+  </div>
+</section>
 <section class="report-section" id="results"><div class="section-kicker">04 / RESULTS</div><h2>Results and analysis</h2><p>We organized the results around the two research questions. The first three figures describe overall activity; the final two focus on the timing of error messages and the intervals selected for closer examination.</p><div class="figure-list"><article class="figure-card" id="figure-01"><div class="figure-top"><span class="figure-no">FIGURE 01 / 05</span><span class="figure-tag">System activity</span></div><h3>Which services are most active?</h3><a href="figures/01_events_by_service.png" target="_blank" aria-label="Open figure 01 full size"><img src="figures/01_events_by_service.png" loading="lazy" alt="Which services are most active?: plot generated from illustrative synthetic log data"></a><p class="caption">The number of messages differs across the five simulated services. This is useful for describing where logging activity is concentrated, but it does not tell us which service is most reliable. A service that records routine activity frequently can have a higher count without experiencing more faults.</p><a class="text-link" href="figures/01_events_by_service.png" target="_blank">View full-size figure ↗</a></article>
 <article class="figure-card" id="figure-02"><div class="figure-top"><span class="figure-no">FIGURE 02 / 05</span><span class="figure-tag">Temporal patterns</span></div><h3>When does activity increase?</h3><a href="figures/02_events_over_time.png" target="_blank" aria-label="Open figure 02 full size"><img src="figures/02_events_over_time.png" loading="lazy" alt="When does activity increase?: plot generated from illustrative synthetic log data"></a><p class="caption">The hourly counts change across the observation period, including several clear peaks. These peaks were deliberately introduced when the sample was generated. In a real dataset, we would examine the messages around each peak before discussing possible changes in workload or service behavior.</p><a class="text-link" href="figures/02_events_over_time.png" target="_blank">View full-size figure ↗</a></article>
 <article class="figure-card" id="figure-03"><div class="figure-top"><span class="figure-no">FIGURE 03 / 05</span><span class="figure-tag">Severity patterns</span></div><h3>How are severities distributed?</h3><a href="figures/03_severity_distribution.png" target="_blank" aria-label="Open figure 03 full size"><img src="figures/03_severity_distribution.png" loading="lazy" alt="How are severities distributed?: plot generated from illustrative synthetic log data"></a><p class="caption">Informational and warning messages make up most of the sample; 415 records are labeled ERROR. This distribution helps describe the dataset, but it should not be read as a measure of system health. Different services and logging configurations may use severity labels differently.</p><a class="text-link" href="figures/03_severity_distribution.png" target="_blank">View full-size figure ↗</a></article>
