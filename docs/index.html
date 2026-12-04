@@ -1,12 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An example GitHub Pages technical report for an operating systems student final project."><title>System Log Analysis | OS Research Project Demo</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23172d35'/%3E%3Cpath d='M14 22l12 10-12 10m18 0h18' fill='none' stroke='%23a9ddcf' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"></head>
-<body><aside class="sidebar"><div class="brand"><div class="brand-icon">⌁</div><div><strong>OS Final Project</strong><small>Technical report</small></div></div><nav aria-label="Report sections"><span class="nav-label">PROJECT REPORT</span><a href="#overview">01 &nbsp; Overview</a><a href="#questions">02 &nbsp; Research questions</a><a href="#dataset">03 &nbsp; Dataset</a><a href="#methods">04 &nbsp; Methodology</a><a href="#results">05 &nbsp; Results &amp; figures</a><a href="#discussion">06 &nbsp; Discussion</a><a href="#learning">07 &nbsp; What we learned</a><a href="#conclusion">08 &nbsp; Conclusion</a><a href="#reproduce">09 &nbsp; Reproduce</a><a href="#references">10 &nbsp; References</a></nav><div class="sidebar-bottom"><strong>For student teams</strong><p>This is an example of how to organize the final report. Your own report should use the dataset, analysis, and findings from your group project.</p><span>See README.md in the repository</span></div></aside>
+<body><aside class="sidebar"><div class="brand"><div class="brand-icon">⌁</div><div><strong>OS Final Project</strong><small>Technical report</small></div></div><nav aria-label="Report sections"><span class="nav-label">PROJECT REPORT</span><a href="#overview">01 &nbsp; Overview</a><a href="#questions">02 &nbsp; Research questions</a><a href="#dataset">03 &nbsp; Dataset</a><a href="#methods">04 &nbsp; Methodology</a><a href="#results">05 &nbsp; Results &amp; figures</a><a href="#discussion">06 &nbsp; Discussion</a><a href="#learning">07 &nbsp; What we learned</a><a href="#conclusion">08 &nbsp; Conclusion</a><a href="#reproduce">09 &nbsp; Reproduce</a><a href="#references">10 &nbsp; References</a></nav><div class="sidebar-bottom"><strong>For student teams</strong><span>See README.md in the repository</span></div></aside>
 <div class="mobilebar"><strong>OS Final Project</strong><a href="#overview">Read report ↓</a></div><main><div class="content">
-<section class="hero" id="overview"><div class="eyebrow"><span class="status-dot"></span> OPERATING SYSTEMS / FINAL PROJECT / DEMONSTRATION</div><h1>Understanding system activity through <em>log analysis</em></h1><p class="dek">We examine how recorded system events vary across services and over time, then use a simple screening rule to identify periods worth investigating.</p><div class="hero-meta"><span><strong>Topic</strong> System log analysis</span><span><strong>Tools</strong> Python · Pandas · Matplotlib</span><span><strong>Format</strong> Technical report + code</span></div><div class="notice"><strong>About this example</strong><p>The data used here were generated for demonstration. The charts are real outputs of the supplied code, but they do not describe an actual Linux or OpenStack installation. For the course project, each group must analyze a real public dataset and report its own findings.</p></div></section>
+
+    <section class="hero" id="overview">
+  <div class="eyebrow">
+    <span class="status-dot"></span> OPERATING SYSTEMS / FINAL PROJECT / OPENSTACK LOG ANALYSIS
+  </div>
+  <h1>Analyzing OpenStack system behavior through <em>log data</em></h1>
+  <p class="dek">
+    We examine real OpenStack service logs (Nova API, Compute, and Scheduler) across three research questions—investigating service event distributions, temporal activity patterns, and anomaly detection rules to pinpoint periods of system stress or failure.
+  </p>
+  <div class="hero-meta">
+    <span><strong>Dataset</strong> OpenStack_2k.log (Real system trace)</span>
+    <span><strong>Scope</strong> 3 Research Questions</span>
+    <span><strong>Tools</strong> Python · Pandas · Matplotlib</span>
+    <span><strong>Format</strong> Technical report + code</span>
+  </div>
+  <div class="notice">
+    <strong>About this dataset</strong>
+    <p>
+      This analysis is conducted on a real public OpenStack system log dataset (<code>OpenStack_2k.log</code>, captured from CloudLab compute nodes on 2017-05-16), recording authentic VM lifecycle events, API requests, resource claims, and hypervisor operations.
+    </p>
+  </div>
+</section>
+
 <section class="report-section" id="questions">
   <div class="section-kicker">01 / BACKGROUND</div>
   <h2>Introduction</h2>
-  <p>System logs provide a record of what services and processes report during operation. They include routine activity as well as warnings and errors. By examining these records over time, we can describe activity patterns and identify intervals that may need closer inspection. We cannot, however, conclude that a system has failed simply because it produced many messages.</p>
+ <p>System logs act as the historical memory of a computing environment, continuously recording routine operations, service interactions, warnings, and errors. In complex cloud platforms like OpenStack, analyzing these logs is essential for monitoring resource usage, troubleshooting failures, and maintaining overall system reliability. By examining service request patterns over time alongside the frequency and clustering of warning and error events, we can pinpoint anomalies and prioritize specific time intervals for closer inspection.</p>
   
   <div class="question-grid">
     <div class="question">
@@ -18,7 +40,7 @@
     <div class="question">
       <span>RQ 02</span>
       <strong>Managing Activities</strong>
-      <p>When do error-level messages cluster, and can a simple rule prioritize intervals for inspection?</p>
+      <p>How does OpenStack manage virtual machine operations and computing resources throughout its service activities?</p>
     </div>
 
     <div class="question">
