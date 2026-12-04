@@ -116,8 +116,7 @@
         <dd>
           <strong>1,017</strong> API and metadata request records,
           consisting of 809 Nova API records and 208 metadata
-          service records. These include request methods, endpoints,
-          HTTP response statuses, and request processing times.
+          service records.
         </dd>
 
         <dt>RQ2: VM and resource management</dt>
@@ -125,9 +124,6 @@
           <strong>933</strong> records from Nova Compute Manager
           (262), Compute Claims (168), Resource Tracker (60),
           Libvirt Driver (107), and Libvirt Image Cache (336).
-          These cover VM lifecycle operations, instance creation
-          and termination, resource allocation, and image-cache
-          management.
         </dd>
 
         <dt>RQ3: Reliability and abnormal events</dt>
@@ -135,9 +131,7 @@
           <strong>93</strong> selected log records:
           31 <code>WARNING</code> records, 41 HTTP
           <code>404</code> responses, and 21 HTTP exception
-          messages. The warning records mainly concern unknown
-          base files (30 records), while one reports an instance
-          power-state synchronization mismatch.
+          messages.
         </dd>
       </dl>
     </div>
@@ -160,19 +154,10 @@
         The research question groups are non-exclusive. Some
         records, such as HTTP 404 responses and warning messages,
         are also included in the broader component-based analysis
-        of RQ1 and RQ2. Therefore, the record counts and percentages
-        should not be added together to represent unique dataset
-        coverage. The logs contain no records with the
+        of RQ1 and RQ2. The logs contain no records with the
         <code>ERROR</code> severity level, so RQ3 also considers
         abnormal HTTP responses and exception messages recorded
         at the <code>INFO</code> level.
-      </p>
-
-      <p>
-        The dataset represents a short operational window on a
-        single date. It can support analysis of activity within
-        that period, but it is not sufficient to establish
-        long-term daily, weekly, or monthly usage patterns.
       </p>
     </div>
   </div>
