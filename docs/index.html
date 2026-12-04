@@ -53,40 +53,131 @@
   <p class="subtle-note">These questions guide the analyses presented below.</p>
 </section>
 
+
 <section class="report-section" id="dataset">
   <div class="section-kicker">02 / DATA</div>
   <h2>Dataset and preparation</h2>
+
   <p>
-    For this analysis, we use the OpenStack cloud infrastructure log dataset from Loghub (<code>OpenStack_2k</code>). Each record is parsed into structured fields<code>LineId</code>, <code>Logrecord</code> (source log file), <code>Date</code>, <code>Time</code>, <code>Pid</code>, <code>Level</code>, <code>Component</code>, <code>ADDR</code> (request context), <code>Content</code>, <code>EventId</code>, and <code>EventTemplate</code>and mapped directly to the three research questions (RQs) governing VM lifecycle operations, resource management, and system reliability. Because this 2,000-line benchmark slice captures a ~15-minute operational window across Nova services, the event distribution reflects authentic cloud workloads alongside routine API polling.
+    For this analysis, we use the OpenStack cloud infrastructure log
+    dataset from Loghub (<code>OpenStack_2k</code>), containing 2,000
+    log records collected from OpenStack Nova services. Each record is
+    organized into structured fields, including <code>LineId</code>,
+    <code>Logrecord</code> (source log file), <code>Date</code>,
+    <code>Time</code>, <code>Pid</code>, <code>Level</code>,
+    <code>Component</code>, <code>ADDR</code> (request context),
+    <code>Content</code>, <code>EventId</code>, and
+    <code>EventTemplate</code>. These fields are used to examine
+    service requests, virtual machine operations, resource management,
+    and abnormal events in accordance with the three research questions.
+    The dataset covers approximately 15 minutes of OpenStack activity,
+    providing a short operational snapshot of API communication,
+    compute operations, and service behavior.
   </p>
+
   <div class="stats">
-    <div><b>2,000</b><span>Total log records (43 templates)</span></div>
-    <div><b>367</b><span>RQ1: VM lifecycle (18.35%)</span></div>
-    <div><b>213</b><span>RQ2: Resource management (10.65%)</span></div>
-    <div><b>175</b><span>RQ3: Errors, warnings &amp; reliability (8.75%)</span></div>
+    <div>
+      <b>2,000</b>
+      <span>Total log records (10 components)</span>
+    </div>
+    <div>
+      <b>1,017</b>
+      <span>RQ1: API and metadata requests (50.85%)</span>
+    </div>
+    <div>
+      <b>933</b>
+      <span>RQ2: VM operations and resource management (46.65%)</span>
+    </div>
+    <div>
+      <b>93</b>
+      <span>RQ3: Warnings, abnormal events and HTTP errors (4.65%)</span>
+    </div>
   </div>
+
   <div class="two-col">
     <div>
       <h3>Data profile &amp; RQ mapping</h3>
+
       <dl class="details">
-        <dt>Source &amp; window</dt>
-        <dd>Loghub <code>OpenStack_2k</code> — 16 May 2017, 00:00:00.008–00:14:47.687</dd>
-        <dt>Components &amp; levels</dt>
-        <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)</dd>
-        <dt>RQ1 &amp; RQ2 scope</dt>
-        <dd><strong>367</strong> VM lifecycle/instance events, resource claim &amp; tracker records </dd>
-        <dt>RQ3 scope (Reliability)</dt>
-        <dd><strong>175</strong> records combining <strong>98</strong> anomalies/warnings (31 <code>WARNING</code>, 41 HTTP <code>404</code>, 21 WSGI exceptions, 5 sync mismatches) and <strong>77</strong> state-sync/audit checks</dd>
+        <dt>Source &amp; time window</dt>
+        <dd>
+          Loghub <code>OpenStack_2k</code> — 16 May 2017,
+          00:00:00.008–00:14:47.687
+        </dd>
+
+        <dt>Components &amp; log levels</dt>
+        <dd>
+          10 Nova components across 3 log files:
+          1,969 <code>INFO</code>, 31 <code>WARNING</code>,
+          and 0 <code>ERROR</code> records.
+        </dd>
+
+        <dt>RQ1: Service communication</dt>
+        <dd>
+          <strong>1,017</strong> API and metadata request records,
+          consisting of 809 Nova API records and 208 metadata
+          service records. These include request methods, endpoints,
+          HTTP response statuses, and request processing times.
+        </dd>
+
+        <dt>RQ2: VM and resource management</dt>
+        <dd>
+          <strong>933</strong> records from Nova Compute Manager
+          (262), Compute Claims (168), Resource Tracker (60),
+          Libvirt Driver (107), and Libvirt Image Cache (336).
+          These cover VM lifecycle operations, instance creation
+          and termination, resource allocation, and image-cache
+          management.
+        </dd>
+
+        <dt>RQ3: Reliability and abnormal events</dt>
+        <dd>
+          <strong>93</strong> selected log records:
+          31 <code>WARNING</code> records, 41 HTTP
+          <code>404</code> responses, and 21 HTTP exception
+          messages. The warning records mainly concern unknown
+          base files (30 records), while one reports an instance
+          power-state synchronization mismatch.
+        </dd>
       </dl>
     </div>
+
     <div class="aside-card">
       <h3>Preprocessing &amp; RQ alignment notes</h3>
+
       <p>
-        Raw log lines from <a href="https://github.com/logpai/loghub/tree/master/OpenStack">Loghub OpenStack</a> were joined with the Drain-parsed structured dataset (<code>OpenStack_2k.log_structured.csv</code>). Following standard log-analysis principles correlating timestamps across services and inspecting <code>INFO</code> payloads rather than relying solely on severity flags records are grouped into non-exclusive RQ subsets (overlapping where state-sync events affect both lifecycle and reliability). The remaining records represent background API/metadata polling  and image cache checks .
+        The raw log records from
+        <a href="https://github.com/logpai/loghub/tree/master/OpenStack">
+          Loghub OpenStack
+        </a>
+        were analyzed using their timestamps, severity levels,
+        components, and message contents. The records were grouped
+        according to the three research questions by identifying
+        relevant service components and event patterns.
+      </p>
+
+      <p>
+        The research question groups are non-exclusive. Some
+        records, such as HTTP 404 responses and warning messages,
+        are also included in the broader component-based analysis
+        of RQ1 and RQ2. Therefore, the record counts and percentages
+        should not be added together to represent unique dataset
+        coverage. The logs contain no records with the
+        <code>ERROR</code> severity level, so RQ3 also considers
+        abnormal HTTP responses and exception messages recorded
+        at the <code>INFO</code> level.
+      </p>
+
+      <p>
+        The dataset represents a short operational window on a
+        single date. It can support analysis of activity within
+        that period, but it is not sufficient to establish
+        long-term daily, weekly, or monthly usage patterns.
       </p>
     </div>
   </div>
 </section>
+
 
 <section class="report-section" id="methods"><div class="section-kicker">03 / APPROACH</div><h2>Methodology</h2><p>We first check that the expected fields are present and the timestamps can be read. We then calculate event counts by service, severity, and hour. Finally, we examine the distribution of error messages and mark hours with unusually high counts according to a simple rule.</p><div class="pipeline"><div><span>1</span><strong>Read</strong><small>Input CSV</small></div><i>→</i><div><span>2</span><strong>Validate</strong><small>Fields, timestamps</small></div><i>→</i><div><span>3</span><strong>Aggregate</strong><small>Counts per hour</small></div><i>→</i><div><span>4</span><strong>Interpret</strong><small>Plots &amp; limitations</small></div></div><div class="method-note"><strong>Rule used to flag high-error periods</strong><p>An hour is flagged when it contains <strong>more than 12 ERROR records</strong>. We use this fixed threshold to demonstrate the method; it has not been validated as a failure-detection threshold.</p></div></section>
 <section class="report-section" id="results"><div class="section-kicker">04 / RESULTS</div><h2>Results and analysis</h2><p>We organized the results around the two research questions. The first three figures describe overall activity; the final two focus on the timing of error messages and the intervals selected for closer examination.</p><div class="figure-list"><article class="figure-card" id="figure-01"><div class="figure-top"><span class="figure-no">FIGURE 01 / 05</span><span class="figure-tag">System activity</span></div><h3>Which services are most active?</h3><a href="figures/01_events_by_service.png" target="_blank" aria-label="Open figure 01 full size"><img src="figures/01_events_by_service.png" loading="lazy" alt="Which services are most active?: plot generated from illustrative synthetic log data"></a><p class="caption">The number of messages differs across the five simulated services. This is useful for describing where logging activity is concentrated, but it does not tell us which service is most reliable. A service that records routine activity frequently can have a higher count without experiencing more faults.</p><a class="text-link" href="figures/01_events_by_service.png" target="_blank">View full-size figure ↗</a></article>
