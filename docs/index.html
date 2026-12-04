@@ -183,37 +183,45 @@
     visualizations.
   </p>
 
-  <div class="pipeline">
-    <div>
-      <span>1</span>
-      <strong>Read &amp; Validate</strong>
-      <small>Parse log fields</small>
-    </div>
-    <i>→</i>
-    <div>
-      <span>2</span>
-      <strong>RQ1 Analysis</strong>
-      <small>API &amp; metadata</small>
-    </div>
-    <i>→</i>
-    <div>
-      <span>3</span>
-      <strong>RQ2 Analysis</strong>
-      <small>VM &amp; resources</small>
-    </div>
-    <i>→</i>
-    <div>
-      <span>4</span>
-      <strong>RQ3 Analysis</strong>
-      <small>Warnings &amp; anomalies</small>
-    </div>
-    <i>→</i>
-    <div>
-      <span>5</span>
-      <strong>Interpret</strong>
-      <small>Tables &amp; charts</small>
-    </div>
+  
+<div class="pipeline">
+  <div>
+    <span>1</span>
+    <strong>Load Logs</strong>
+    <small>Read OpenStack dataset</small>
   </div>
+  <i>→</i>
+  <div>
+    <span>2</span>
+    <strong>Parse &amp; Validate</strong>
+    <small>Extract fields and timestamps</small>
+  </div>
+  <i>→</i>
+  <div>
+    <span>3</span>
+    <strong>Classify Events</strong>
+    <small>Group by activity type</small>
+  </div>
+  <i>→</i>
+  <div>
+    <span>4</span>
+    <strong>Extract Information</strong>
+    <small>Requests, VM operations, warnings</small>
+  </div>
+  <i>→</i>
+  <div>
+    <span>5</span>
+    <strong>Analyze Data</strong>
+    <small>Counts and time patterns</small>
+  </div>
+  <i>→</i>
+  <div>
+    <span>6</span>
+    <strong>Visualize &amp; Interpret</strong>
+    <small>Charts and findings</small>
+  </div>
+</div>
+
 
   <div class="method-note">
     <strong>Analysis criteria</strong>
