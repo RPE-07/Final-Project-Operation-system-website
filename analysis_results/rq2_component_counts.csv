@@ -1,0 +1,6 @@
+component,count
+nova.virt.libvirt.imagecache,336
+nova.compute.manager,262
+nova.compute.claims,168
+nova.virt.libvirt.driver,107
+nova.compute.resource_tracker,60

@@ -1,0 +1,11 @@
+endpoint,count
+/v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail,698
+/openstack/2013-10-17/vendor_data.json,44
+/v2/e9746973ac574c6b8a9e8857f56a7608/os-server-external-events,43
+/openstack/2013-10-17/meta_data.json,35
+/openstack/2012-08-10/meta_data.json,22
+/openstack/2013-10-17,22
+/v2/54fadb412c4e40cdbaed9335e4c35a9e/servers,21
+/openstack/2013-10-17/user_data,20
+/latest/meta-data/,12
+/latest/meta-data/block-device-mapping/,10

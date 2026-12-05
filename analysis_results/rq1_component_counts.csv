@@ -1,0 +1,3 @@
+component,count
+nova.osapi_compute.wsgi.server,809
+nova.metadata.wsgi.server,208
