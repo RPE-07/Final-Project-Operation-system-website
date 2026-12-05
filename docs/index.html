@@ -101,7 +101,7 @@
   <div class="aside-card">
     <h3>Why this RQ selection &amp; smaller log subset?</h3>
     <p>
-      <strong>Why these 3 RQs:</strong> In operating system and cloud log analysis, monitoring system health requires tracking three core pillars: <em>process/VM execution</em> (RQ1), <em>resource allocation</em> (RQ2), and <em>fault/anomaly detection</em> (RQ3)[cite: 9].
+      <strong>Why these 3 RQs:</strong> In operating system and cloud log analysis, monitoring system health requires tracking three core pillars: <em>process/VM execution</em> (RQ1), <em>resource allocation</em> (RQ2), and <em>fault/anomaly detection</em> (RQ3).
     </p>
     <p>
       <strong>Why fewer logs are used in the RQs:</strong> Over half of the 2,000 raw records (~1,245 lines) are repetitive background noise—such as routine <code>GET /servers/detail</code> API polling and periodic image-cache scans. Filtering these out isolates the <strong>755 high-value operational records</strong> so real workload bursts and hidden <code>INFO</code>-level anomalies stand out clearly.
@@ -434,7 +434,41 @@
   </div>
 </section>
 
-<section class="report-section" id="discussion"><div class="section-kicker">06 / DISCUSSION</div><h2>Discussion</h2><div class="insight"><span>ACTIVITY</span><div><h3>Message volume and service behavior</h3><p>The event-count plots show differences between services and across time. These differences may reflect service activity, but logging frequency and configuration also affect them. We therefore interpret them as patterns in recorded messages rather than direct measures of reliability.</p></div></div><div class="insight"><span>ERRORS</span><div><h3>Error clusters and possible incidents</h3><p>The error timeline shows why looking only at the total number of errors can hide important temporal patterns. Three hours passed our screening threshold. Because the sample has no independently verified incident labels, we cannot measure detection accuracy or identify the cause of any supposed failure.</p></div></div><div class="insight"><span>LIMITATION</span><div><h3>Limits of this demonstration</h3><p>The synthetic records were designed to make the workflow easy to follow. They are suitable for checking the scripts and the presentation of results, not for drawing conclusions about real systems. An analysis of public logs would require a parser matched to the source format and a careful review of the chosen anomaly threshold.</p></div></div></section>
+<section class="report-section" id="discussion">
+  <div class="section-kicker">06 / DISCUSSION</div>
+  <h2>Discussion</h2>
+
+  <div class="insight">
+    <span>RQ 1</span>
+    <div>
+      <h3>VM Lifecycle Bursts vs. Background API Noise</h3>
+      <p>
+        While total system log traffic appears steady at roughly 133 records per minute, isolating the <strong>367 VM lifecycle events (18.35%)</strong> reveals sharp workload bursts—such as peaks at <code>00:05</code> and <code>00:09</code>—driven by synchronized build, spawn, pause/resume, and termination cycles. In an operating system and virtualization context, these logs demonstrate how the hypervisor manages instance state transitions predictably (averaging ~20 seconds per build/spawn) once repetitive <code>GET</code> polling noise is filtered out.
+      </p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <span>RQ 2</span>
+    <div>
+      <h3>Proactive Admission Control and Capacity Accounting</h3>
+      <p>
+        Analysis of the <strong>213 resource management records (10.65%)</strong> shows that OpenStack acts as a strict resource allocator through two complementary mechanisms: pre-spawn admission checks (<code>nova.compute.claims</code>) and periodic host audits (<code>nova.compute.resource_tracker</code>). All 21 resource claims succeeded without memory, disk, or vCPU exhaustion, confirming that the compute host maintained sufficient headroom throughout the observed workload.
+      </p>
+    </div>
+  </div>
+
+  <div class="insight">
+    <span>RQ 3</span>
+    <div>
+      <h3>Hidden INFO-Level Anomalies and Graceful Recovery</h3>
+      <p>
+        Although the dataset contains zero <code>ERROR</code>-level tags, examining the <strong>175 reliability records (8.75%)</strong> uncovers <strong>98 abnormal events</strong>—31 explicit <code>WARNING</code> logs alongside 67 <code>INFO</code>-level HTTP <code>404</code> exceptions and scheduler sync mismatches. This confirms a critical log-analysis principle: relying solely on severity levels misses over two-thirds of system anomalies, while payload inspection and cross-component correlation reveal how OpenStack detects and self-recovers from transient state drift.
+      </p>
+    </div>
+  </div>
+</section>
+
 <section class="report-section" id="learning"><div class="section-kicker">07 / LESSONS</div><h2>What we learned</h2><p>This exercise highlights several practical lessons about log analysis and the interpretation of operating-system activity.</p><div class="learning-grid"><div><b>01</b><h3>Data preparation changes the results</h3><p>Missing timestamps and inconsistent formats can create misleading hourly trends. Validating the records is as important as plotting them.</p></div><div><b>02</b><h3>Counts do not explain causes</h3><p>Event frequency, severity labels, and threshold flags answer different questions. None of them independently establishes why an event occurred.</p></div><div><b>03</b><h3>Link the plots to OS behavior</h3><p>Understanding services, process activity, and error handling helps decide which patterns are worth investigating.</p></div><div><b>04</b><h3>Make the analysis repeatable</h3><p>Keeping the input format, scripts, dependencies, and chosen threshold documented allows others to reproduce the figures.</p></div></div></section>
 <section class="report-section" id="conclusion"><div class="section-kicker">08 / CONCLUSION</div><h2>Conclusion</h2><p>In this demonstration, log records were used to compare service activity, examine changes over time, and identify three hours with elevated error counts under a fixed screening rule. The analysis shows what can be learned from log summaries, but also where their interpretation stops. <strong>Unusual activity is a reason to investigate, not evidence on its own of a system failure.</strong></p></section>
 <section class="report-section" id="reproduce"><div class="section-kicker">09 / CODE</div><h2>Code and reproducibility</h2><p>The code and sample-data generator are provided in the same repository as this report. With Python 3.10 or later, the following commands regenerate the dataset, the five figures, and a JSON summary.</p><pre><code>python -m venv .venv
