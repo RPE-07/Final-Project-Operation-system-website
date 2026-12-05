@@ -77,78 +77,37 @@
 
 <div class="stats">
   <div><b>2,000</b><span>Total log records (10 components)</span></div>
-  <div><b>367</b><span>RQ1: VM lifecycle &amp; operations (18.35%)</span></div>
-  <div><b>213</b><span>RQ2: Resource allocation &amp; management (10.65%)</span></div>
+  <div><b>367</b><span>RQ1: Resource allocation &amp; management (18.35%)</span></div>
+  <div><b>213</b><span>RQ2: VM lifecycle &amp; operations (10.65%)</span></div>
   <div><b>175</b><span>RQ3: Errors, warnings &amp; reliability (8.75%)</span></div>
 </div>
 
   <div class="two-col">
-    <div>
-      <h3>Data profile &amp; RQ mapping</h3>
-
-      <dl class="details">
-        <dt>Source &amp; time window</dt>
-        <dd>
-          Loghub <code>OpenStack_2k</code> — 16 May 2017,
-          00:00:00.008–00:14:47.687
-        </dd>
-
-        <dt>Components &amp; log levels</dt>
-        <dd>
-          10 Nova components across 3 log files:
-          1,969 <code>INFO</code>, 31 <code>WARNING</code>,
-          and 0 <code>ERROR</code> records.
-        </dd>
-
-        <dt>RQ1: Service communication</dt>
-        <dd>
-          <strong>1,017</strong> API and metadata request records,
-          consisting of 809 Nova API records and 208 metadata
-          service records.
-        </dd>
-
-        <dt>RQ2: VM and resource management</dt>
-        <dd>
-          <strong>933</strong> records from Nova Compute Manager
-          (262), Compute Claims (168), Resource Tracker (60),
-          Libvirt Driver (107), and Libvirt Image Cache (336).
-        </dd>
-
-        <dt>RQ3: Reliability and abnormal events</dt>
-        <dd>
-          <strong>93</strong> selected log records:
-          31 <code>WARNING</code> records, 41 HTTP
-          <code>404</code> responses, and 21 HTTP exception
-          messages.
-        </dd>
-      </dl>
-    </div>
-
-    <div class="aside-card">
-      <h3>Preprocessing &amp; RQ alignment notes</h3>
-
-      <p>
-        The raw log records from
-        <a href="https://github.com/logpai/loghub/tree/master/OpenStack">
-          Loghub OpenStack
-        </a>
-        were analyzed using their timestamps, severity levels,
-        components, and message contents. The records were grouped
-        according to the three research questions by identifying
-        relevant service components and event patterns.
-      </p>
-
-      <p>
-        The research question groups are non-exclusive. Some
-        records, such as HTTP 404 responses and warning messages,
-        are also included in the broader component-based analysis
-        of RQ1 and RQ2. The logs contain no records with the
-        <code>ERROR</code> severity level, so RQ3 also considers
-        abnormal HTTP responses and exception messages recorded
-        at the <code>INFO</code> level.
-      </p>
-    </div>
+  <div>
+    <h3>Data profile &amp; RQ mapping</h3>
+    <dl class="details">
+      <dt>Dataset &amp; window</dt>
+      <dd>Loghub <code>OpenStack_2k</code> — 2,000 logs on 16 May 2017 (<code>00:00:00</code>–<code>00:14:47</code>)</dd>
+      <dt>Components &amp; levels</dt>
+      <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)</dd>
+      <dt>RQ1: VM Lifecycle</dt>
+      <dd><strong>367 records (18.35%)</strong> — VM build, spawn, start, pause, resume, stop, and destroy events</dd>
+      <dt>RQ2: Resource Mgmt</dt>
+      <dd><strong>213 records (10.65%)</strong> — Compute capacity claims and host resource audits (CPU, RAM, disk)</dd>
+      <dt>RQ3: Reliability</dt>
+      <dd><strong>175 records (8.75%)</strong> — 31 <code>WARNING</code> logs, 67 <code>INFO</code>-level HTTP 404/sync anomalies, and 77 health checks</dd>
+    </dl>
   </div>
+  <div class="aside-card">
+    <h3>Why this RQ selection &amp; smaller log subset?</h3>
+    <p>
+      <strong>Why these 3 RQs:</strong> In operating system and cloud log analysis, monitoring system health requires tracking three core pillars: <em>process/VM execution</em> (RQ1), <em>resource allocation</em> (RQ2), and <em>fault/anomaly detection</em> (RQ3)[cite: 9].
+    </p>
+    <p>
+      <strong>Why fewer logs are used in the RQs:</strong> Over half of the 2,000 raw records (~1,245 lines) are repetitive background noise—such as routine <code>GET /servers/detail</code> API polling and periodic image-cache scans. Filtering these out isolates the <strong>755 high-value operational records</strong> so real workload bursts and hidden <code>INFO</code>-level anomalies stand out clearly.
+    </p>
+  </div>
+</div>
 </section>
 
 
@@ -312,6 +271,19 @@
         <a class="text-link" href="figures/rq1_activity_per_minute.png" target="_blank">View full-size figure ↗</a>
       </article>
     </div>
+
+    <div class="aside-card log-examples">
+      <h4>Representative RQ1 Log Evidence</h4>
+      <p>
+        <code>Line 30 | 00:00:10.470 | INFO | nova.compute.manager: [instance: b9000564-...] Took 19.84 seconds to build instance.</code><br>
+        <strong>Selection rationale:</strong> Tracked by <code>nova.compute.manager</code> with an explicit instance UUID, directly quantifying VM provisioning latency.
+      </p>
+      <p>
+        <code>Line 23 | 00:00:10.296 | INFO | nova.compute.manager: [instance: b9000564-...] VM Resumed (Lifecycle Event)</code><br>
+        <strong>Selection rationale:</strong> Captures an explicit hypervisor state transition (<code>Lifecycle Event</code>), separating active instance execution from routine API polling.
+      </p>
+    </div>
+
   </div>
 
   <div class="rq-block" id="rq2-results">
@@ -376,6 +348,17 @@
         <a class="text-link" href="figures/rq2_keyword_counts.png" target="_blank">View full-size figure ↗</a>
       </article>
     </div>
+    <div class="aside-card log-examples">
+      <h4>Representative RQ2 Log Evidence</h4>
+      <p>
+        <code>Line 64 | 00:00:31.092 | INFO | nova.compute.claims: [instance: 96abccce-...] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU</code><br>
+        <strong>Selection rationale:</strong> Recorded by <code>nova.compute.claims</code> during admission control, verifying exact RAM, disk, and vCPU allocation before VM creation.
+      </p>
+      <p>
+        <code>Line 36 | 00:00:14.266 | INFO | nova.compute.resource_tracker: Final resource view: ... phys_ram=64172MB used_ram=2560MB ... total_vcpus=16 used_vcpus=1</code><br>
+        <strong>Selection rationale:</strong> Generated by <code>nova.compute.resource_tracker</code> to audit physical vs. allocated host capacity and confirm zero resource exhaustion.
+      </p>
+    </div>
   </div>
 
   <div class="rq-block" id="rq3-results">
@@ -436,6 +419,17 @@
         </p>
         <a class="text-link" href="figures/rq3_event_summary.png" target="_blank">View full-size figure ↗</a>
       </article>
+    </div>
+    <div class="aside-card log-examples">
+      <h4>Representative RQ3 Log Evidence</h4>
+      <p>
+        <code>Line 57 | 00:00:20.345 | WARNING | nova.virt.libvirt.imagecache: Unknown base file: /var/lib/nova/instances/_base/a489c868...</code><br>
+        <strong>Selection rationale:</strong> Explicitly flagged at <code>WARNING</code> severity, identifying an unrecognized base image file during periodic storage cache checks.
+      </p>
+      <p>
+        <code>Line 60 | 00:00:21.067 | INFO | nova.api.openstack.wsgi: HTTP exception thrown: No instances found for any event</code><br>
+        <strong>Selection rationale:</strong> Logged at <code>INFO</code> level despite throwing an <code>HTTP exception</code> (correlated with an HTTP <code>404</code> on Line 61), demonstrating why content filtering is required beyond severity tags.
+      </p>
     </div>
   </div>
 </section>
