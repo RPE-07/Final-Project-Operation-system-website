@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An example GitHub Pages technical report for an operating systems student final project."><title>System Log Analysis | OS Research Project Demo</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23172d35'/%3E%3Cpath d='M14 22l12 10-12 10m18 0h18' fill='none' stroke='%23a9ddcf' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"></head>
-<body><aside class="sidebar"><div class="brand"><div class="brand-icon">⌁</div><div><strong>OS Final Project</strong><small>Technical report</small></div></div><nav aria-label="Report sections"><span class="nav-label">PROJECT REPORT</span><a href="#overview">01 &nbsp; Overview</a><a href="#questions">02 &nbsp; Research questions</a><a href="#dataset">03 &nbsp; Dataset</a><a href="#methods">04 &nbsp; Methodology</a><a href="#results">05 &nbsp; Results &amp; figures</a><a href="#discussion">06 &nbsp; Discussion</a><a href="#learning">07 &nbsp; What we learned</a><a href="#conclusion">08 &nbsp; Conclusion</a><a href="#reproduce">09 &nbsp; Reproduce</a><a href="#references">10 &nbsp; References</a></nav><div class="sidebar-bottom"><strong>For student teams</strong><span>See README.md in the repository</span></div></aside>
+<body><aside class="sidebar"><div class="brand"><div class="brand-icon">⌁</div><div><strong>OS Final Project</strong><small>Technical report</small></div></div><nav aria-label="Report sections"><span class="nav-label">PROJECT REPORT</span><a href="#overview">01 &nbsp; Overview</a><a href="#questions">02 &nbsp; Research questions</a><a href="#dataset">03 &nbsp; Dataset</a><a href="#methods">04 &nbsp; Methodology</a><a href="#results">05 &nbsp; Results &amp; figures</a><a href="#discussion">06 &nbsp; Discussion</a><a href="#learning">07 &nbsp; What we learned</a><a href="#conclusion">08 &nbsp; Conclusion</a><a href="#reproduce">09 &nbsp; Reproduce</a><a href="#references">10 &nbsp; References</a></nav><div class="sidebar-bottom"><span>See README.md in the repository</span></div></aside>
 <div class="mobilebar"><strong>OS Final Project</strong><a href="#overview">Read report ↓</a></div><main><div class="content">
 
     <section class="hero" id="overview">
@@ -26,7 +26,7 @@
 </section>
 
 <section class="report-section" id="questions">
-  <div class="section-kicker">01 / BACKGROUND</div>
+  <div class="section-kicker">02 / BACKGROUND</div>
   <h2>Introduction</h2>
  <p>System logs act as the historical memory of a computing environment, continuously recording routine operations, service interactions, warnings, and errors. In complex cloud platforms like OpenStack, analyzing these logs is essential for monitoring resource usage, troubleshooting failures, and maintaining overall system reliability. By examining service request patterns over time alongside the frequency and clustering of warning and error events, we can pinpoint anomalies and prioritize specific time intervals for closer inspection.</p>
   
@@ -55,7 +55,7 @@
 
 
 <section class="report-section" id="dataset">
-  <div class="section-kicker">02 / DATA</div>
+  <div class="section-kicker">03 / DATA</div>
   <h2>Dataset and preparation</h2>
 
   <p>
@@ -166,7 +166,7 @@
 
 
 <section class="report-section" id="methods">
-  <div class="section-kicker">03 / APPROACH</div>
+  <div class="section-kicker">04 / APPROACH</div>
   <h2>Methodology</h2>
 
   <p>
@@ -237,19 +237,229 @@
     </p>
   </div>
 </section>
-<section class="report-section" id="results"><div class="section-kicker">04 / RESULTS</div><h2>Results and analysis</h2><p>We organized the results around the two research questions. The first three figures describe overall activity; the final two focus on the timing of error messages and the intervals selected for closer examination.</p><div class="figure-list"><article class="figure-card" id="figure-01"><div class="figure-top"><span class="figure-no">FIGURE 01 / 05</span><span class="figure-tag">System activity</span></div><h3>Which services are most active?</h3><a href="figures/01_events_by_service.png" target="_blank" aria-label="Open figure 01 full size"><img src="figures/01_events_by_service.png" loading="lazy" alt="Which services are most active?: plot generated from illustrative synthetic log data"></a><p class="caption">The number of messages differs across the five simulated services. This is useful for describing where logging activity is concentrated, but it does not tell us which service is most reliable. A service that records routine activity frequently can have a higher count without experiencing more faults.</p><a class="text-link" href="figures/01_events_by_service.png" target="_blank">View full-size figure ↗</a></article>
-<article class="figure-card" id="figure-02"><div class="figure-top"><span class="figure-no">FIGURE 02 / 05</span><span class="figure-tag">Temporal patterns</span></div><h3>When does activity increase?</h3><a href="figures/02_events_over_time.png" target="_blank" aria-label="Open figure 02 full size"><img src="figures/02_events_over_time.png" loading="lazy" alt="When does activity increase?: plot generated from illustrative synthetic log data"></a><p class="caption">The hourly counts change across the observation period, including several clear peaks. These peaks were deliberately introduced when the sample was generated. In a real dataset, we would examine the messages around each peak before discussing possible changes in workload or service behavior.</p><a class="text-link" href="figures/02_events_over_time.png" target="_blank">View full-size figure ↗</a></article>
-<article class="figure-card" id="figure-03"><div class="figure-top"><span class="figure-no">FIGURE 03 / 05</span><span class="figure-tag">Severity patterns</span></div><h3>How are severities distributed?</h3><a href="figures/03_severity_distribution.png" target="_blank" aria-label="Open figure 03 full size"><img src="figures/03_severity_distribution.png" loading="lazy" alt="How are severities distributed?: plot generated from illustrative synthetic log data"></a><p class="caption">Informational and warning messages make up most of the sample; 415 records are labeled ERROR. This distribution helps describe the dataset, but it should not be read as a measure of system health. Different services and logging configurations may use severity labels differently.</p><a class="text-link" href="figures/03_severity_distribution.png" target="_blank">View full-size figure ↗</a></article>
-<article class="figure-card" id="figure-04"><div class="figure-top"><span class="figure-no">FIGURE 04 / 05</span><span class="figure-tag">Error investigation</span></div><h3>Are errors concentrated in particular periods?</h3><a href="figures/04_errors_over_time.png" target="_blank" aria-label="Open figure 04 full size"><img src="figures/04_errors_over_time.png" loading="lazy" alt="Are errors concentrated in particular periods?: plot generated from illustrative synthetic log data"></a><p class="caption">Error messages appear more frequently during certain hours than others. This gives us a smaller set of time windows to examine in detail. To establish what happened, we would still need the surrounding messages and, where available, independent records of actual incidents.</p><a class="text-link" href="figures/04_errors_over_time.png" target="_blank">View full-size figure ↗</a></article>
-<article class="figure-card" id="figure-05"><div class="figure-top"><span class="figure-no">FIGURE 05 / 05</span><span class="figure-tag">Screening rule</span></div><h3>Which periods should we inspect?</h3><a href="figures/05_hourly_anomaly_flags.png" target="_blank" aria-label="Open figure 05 full size"><img src="figures/05_hourly_anomaly_flags.png" loading="lazy" alt="Which periods should we inspect?: plot generated from illustrative synthetic log data"></a><p class="caption">Using the threshold defined in the methodology, three hours are flagged for inspection. The figure shows how a simple rule can narrow the search. It does not establish that three failures occurred: the flags have not been checked against confirmed incidents.</p><a class="text-link" href="figures/05_hourly_anomaly_flags.png" target="_blank">View full-size figure ↗</a></article></div></section>
-<section class="report-section" id="discussion"><div class="section-kicker">05 / DISCUSSION</div><h2>Discussion</h2><div class="insight"><span>ACTIVITY</span><div><h3>Message volume and service behavior</h3><p>The event-count plots show differences between services and across time. These differences may reflect service activity, but logging frequency and configuration also affect them. We therefore interpret them as patterns in recorded messages rather than direct measures of reliability.</p></div></div><div class="insight"><span>ERRORS</span><div><h3>Error clusters and possible incidents</h3><p>The error timeline shows why looking only at the total number of errors can hide important temporal patterns. Three hours passed our screening threshold. Because the sample has no independently verified incident labels, we cannot measure detection accuracy or identify the cause of any supposed failure.</p></div></div><div class="insight"><span>LIMITATION</span><div><h3>Limits of this demonstration</h3><p>The synthetic records were designed to make the workflow easy to follow. They are suitable for checking the scripts and the presentation of results, not for drawing conclusions about real systems. An analysis of public logs would require a parser matched to the source format and a careful review of the chosen anomaly threshold.</p></div></div></section>
-<section class="report-section" id="learning"><div class="section-kicker">06 / LESSONS</div><h2>What we learned</h2><p>This exercise highlights several practical lessons about log analysis and the interpretation of operating-system activity.</p><div class="learning-grid"><div><b>01</b><h3>Data preparation changes the results</h3><p>Missing timestamps and inconsistent formats can create misleading hourly trends. Validating the records is as important as plotting them.</p></div><div><b>02</b><h3>Counts do not explain causes</h3><p>Event frequency, severity labels, and threshold flags answer different questions. None of them independently establishes why an event occurred.</p></div><div><b>03</b><h3>Link the plots to OS behavior</h3><p>Understanding services, process activity, and error handling helps decide which patterns are worth investigating.</p></div><div><b>04</b><h3>Make the analysis repeatable</h3><p>Keeping the input format, scripts, dependencies, and chosen threshold documented allows others to reproduce the figures.</p></div></div></section>
-<section class="report-section" id="conclusion"><div class="section-kicker">07 / CONCLUSION</div><h2>Conclusion</h2><p>In this demonstration, log records were used to compare service activity, examine changes over time, and identify three hours with elevated error counts under a fixed screening rule. The analysis shows what can be learned from log summaries, but also where their interpretation stops. <strong>Unusual activity is a reason to investigate, not evidence on its own of a system failure.</strong></p></section>
-<section class="report-section" id="reproduce"><div class="section-kicker">08 / CODE</div><h2>Code and reproducibility</h2><p>The code and sample-data generator are provided in the same repository as this report. With Python 3.10 or later, the following commands regenerate the dataset, the five figures, and a JSON summary.</p><pre><code>python -m venv .venv
+<section class="report-section" id="results">
+  <div class="section-kicker">05 / RESULTS</div>
+  <h2>Results and analysis</h2>
+
+
+  <div class="results-overview">
+    <h3>1. Overall Analysis Methodology &amp; System Activity</h3>
+    <p>
+      To evaluate the 2,000 structured OpenStack log records, we combined timestamp correlation, event-template grouping (<code>EventId</code>), and payload keyword filtering across all ten Nova components. Rather than relying solely on severity flags, logs were partitioned by minute-level time intervals and mapped into three research question (RQ) subsets covering VM lifecycle operations, resource management, and system reliability.
+    </p>
+    <div class="figure-list">
+      <article class="figure-card" id="figure-01">
+        <div class="figure-top">
+          <span class="figure-no">FIGURE 01 / 05</span>
+          <span class="figure-tag">Baseline workload</span>
+        </div>
+        <h3>Overall Log Activity per Minute</h3>
+        <a href="figures/overall_activity_per_minute.png" target="_blank" aria-label="Open overall activity figure full size">
+          <img src="figures/overall_activity_per_minute.png" loading="lazy" alt="Bar chart of overall OpenStack log volume per minute from 00:00 to 00:14">
+        </a>
+        <p class="caption">
+          Total logging volume remains steady across the 15-minute window (averaging <strong>133.3 records/min</strong>, ranging from a low of 116 at <code>00:08</code> to a peak of 163 at <code>00:09</code>), establishing a consistent operational baseline driven primarily by periodic API polling and background cache checks.
+        </p>
+        <a class="text-link" href="figures/overall_activity_per_minute.png" target="_blank">View full-size figure ↗</a>
+      </article>
+    </div>
+  </div>
+
+  <div class="rq-block" id="rq1-results">
+    <h3>2. RQ1 — VM Lifecycle and Instance Operations (367 records / 18.35%)</h3>
+    <p>
+      <strong>Key Finding:</strong> VM provisioning, state transitions (start, pause, resume, stop), and termination occur in sharp, periodic bursts rather than a flat stream, confirming batch-style instance orchestration across <code>nova.compute.manager</code> and <code>nova.virt.libvirt.driver</code>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Lifecycle Phase</th>
+          <th>Key Event Templates</th>
+          <th>Record Count</th>
+          <th>Operational Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Build &amp; Spawn</strong></td>
+          <td><code>E3</code>, <code>E9</code>, <code>E12</code>, <code>E15</code></td>
+          <td>87</td>
+          <td>22 instances built (avg. <code>20.52s</code>) and spawned on the hypervisor (avg. <code>19.72s</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Runtime State Changes</strong></td>
+          <td><code>E20</code>, <code>E21</code>, <code>E22</code>, <code>E23</code></td>
+          <td>109</td>
+          <td>Active VM lifecycle transitions: 22 Started, 22 Paused, 44 Resumed, and 21 Stopped.</td>
+        </tr>
+        <tr>
+          <td><strong>Termination &amp; Cleanup</strong></td>
+          <td><code>E4</code>, <code>E5</code>, <code>E8</code>, <code>E11</code>, <code>E13</code>, <code>E14</code></td>
+          <td>128</td>
+          <td>22 terminations initiated with network deallocation, hypervisor destruction, and file deletion.</td>
+        </tr>
+        <tr>
+          <td><strong>Pending Sync Checks</strong></td>
+          <td><code>E7</code></td>
+          <td>43</td>
+          <td>Power-state sync skipped while instances were actively spawning.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="figure-list">
+      <article class="figure-card" id="figure-02">
+        <div class="figure-top">
+          <span class="figure-no">FIGURE 02 / 05</span>
+          <span class="figure-tag">RQ1 — Temporal bursts</span>
+        </div>
+        <h3>VM Lifecycle Activity per Minute</h3>
+        <a href="figures/rq1_activity_per_minute.png" target="_blank" aria-label="Open RQ1 activity figure full size">
+          <img src="figures/rq1_activity_per_minute.png" loading="lazy" alt="Line chart of RQ1 VM lifecycle events per minute">
+        </a>
+        <p class="caption">
+          Unlike the flat overall log baseline, VM lifecycle events oscillate sharply—peaking at <code>00:05</code> (29 records) and <code>00:09</code> (33 records)—reflecting synchronized cycles of VM creation, pause/resume testing, and teardown.
+        </p>
+        <a class="text-link" href="figures/rq1_activity_per_minute.png" target="_blank">View full-size figure ↗</a>
+      </article>
+    </div>
+  </div>
+
+  <div class="rq-block" id="rq2-results">
+    <h3>3. RQ2 — Resource Allocation and Management (213 records / 10.65%)</h3>
+    <p>
+      <strong>Key Finding:</strong> Compute capacity validation is heavily concentrated in pre-spawn admission checks (<code>nova.compute.claims</code>), where vCPU and disk limits default to unlimited while memory limits are explicitly enforced before every VM build.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Resource Function</th>
+          <th>Primary Component</th>
+          <th>Record Count</th>
+          <th>Operational Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pre-Spawn Capacity Claims</strong></td>
+          <td><code>nova.compute.claims</code></td>
+          <td>168</td>
+          <td>21 complete 8-step claim sequences verifying RAM, disk, and vCPU availability; all 21 succeeded.</td>
+        </tr>
+        <tr>
+          <td><strong>Periodic Host Resource Audits</strong></td>
+          <td><code>nova.compute.resource_tracker</code></td>
+          <td>45</td>
+          <td>15 audit cycles tracking physical vs. allocated RAM, disk, and vCPUs on the compute host.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="figure-list">
+      <article class="figure-card" id="figure-03">
+        <div class="figure-top">
+          <span class="figure-no">FIGURE 03 / 05</span>
+          <span class="figure-tag">RQ2 — Component distribution</span>
+        </div>
+        <h3>Resource Events by Component</h3>
+        <a href="figures/rq2_component_counts.png" target="_blank" aria-label="Open RQ2 component counts figure full size">
+          <img src="figures/rq2_component_counts.png" loading="lazy" alt="Horizontal bar chart of RQ2 resource events by OpenStack component">
+        </a>
+        <p class="caption">
+          Resource-related logging is dominated by <code>nova.compute.claims</code> and <code>nova.compute.resource_tracker</code>, confirming that capacity accounting occurs primarily on the compute node during VM admission and periodic host audits.
+        </p>
+        <a class="text-link" href="figures/rq2_component_counts.png" target="_blank">View full-size figure ↗</a>
+      </article>
+
+      <article class="figure-card" id="figure-04">
+        <div class="figure-top">
+          <span class="figure-no">FIGURE 04 / 05</span>
+          <span class="figure-tag">RQ2 — Keyword patterns</span>
+        </div>
+        <h3>Resource Allocation Keyword Distribution</h3>
+        <a href="figures/rq2_keyword_counts.png" target="_blank" aria-label="Open RQ2 keyword counts figure full size">
+          <img src="figures/rq2_keyword_counts.png" loading="lazy" alt="Horizontal bar chart of RQ2 keyword frequencies">
+        </a>
+        <p class="caption">
+          Keyword frequency across resource logs highlights repeated evaluations of compute limits (vCPU, memory, disk) and claim validations, showing zero resource exhaustion failures during the observation window.
+        </p>
+        <a class="text-link" href="figures/rq2_keyword_counts.png" target="_blank">View full-size figure ↗</a>
+      </article>
+    </div>
+  </div>
+
+  <div class="rq-block" id="rq3-results">
+    <h3>4. RQ3 — Errors, Warnings, and Reliability (175 records / 8.75%)</h3>
+    <p>
+      <strong>Key Finding:</strong> Zero records are labeled <code>ERROR</code>, yet payload inspection uncovers <strong>98 abnormal events</strong> (31 <code>WARNING</code> and 67 anomalous <code>INFO</code> logs) alongside <strong>77 routine state-sync and audit checks</strong>—proving that severity filtering alone misses over two-thirds of system anomalies.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Reliability Category</th>
+          <th>Log Level</th>
+          <th>Record Count</th>
+          <th>Root Cause &amp; System Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Image Cache &amp; Power-State Warnings</strong></td>
+          <td><code>WARNING</code></td>
+          <td>31</td>
+          <td>30 repeated unrecognized base image warnings (<code>E42</code>) plus 1 database-vs-hypervisor instance count mismatch (<code>E43</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>HTTP 404 &amp; WSGI Exceptions</strong></td>
+          <td><code>INFO</code></td>
+          <td>62</td>
+          <td>21 external-event <code>POST</code> requests failing with <code>404</code> (paired with 21 <code>E33</code> WSGI exceptions) and 20 metadata <code>user_data</code> <code>404</code> responses.</td>
+        </tr>
+        <tr>
+          <td><strong>Scheduler Sync Mismatches</strong></td>
+          <td><code>INFO</code></td>
+          <td>5</td>
+          <td><code>nova.scheduler.host_manager</code> detected stale host state 5 times and automatically rebuilt its <code>InstanceList</code> (<code>E40</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Routine Sync &amp; Health Audits</strong></td>
+          <td><code>INFO</code></td>
+          <td>77</td>
+          <td>Normal reliability operations including spawning sync skips (<code>E7</code>), resource/usage audits (<code>E28</code>, <code>E30</code>, <code>E38</code>, <code>E39</code>), and 1 timestamp match.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="figure-list">
+      <article class="figure-card" id="figure-05">
+        <div class="figure-top">
+          <span class="figure-no">FIGURE 05 / 05</span>
+          <span class="figure-tag">RQ3 — Reliability &amp; anomalies</span>
+        </div>
+        <h3>Summary of Warning, Exception, and Reliability Events</h3>
+        <a href="figures/rq3_event_summary.png" target="_blank" aria-label="Open RQ3 event summary figure full size">
+          <img src="figures/rq3_event_summary.png" loading="lazy" alt="Bar chart summarizing RQ3 warning, HTTP 404/exception, and sync/audit event counts">
+        </a>
+        <p class="caption">
+          Comparing warning flags against <code>INFO</code>-level HTTP <code>404</code> exceptions and state-synchronization events demonstrates that OpenStack handles missing-instance API calls and scheduler drift gracefully without escalating to <code>ERROR</code> severity.
+        </p>
+        <a class="text-link" href="figures/rq3_event_summary.png" target="_blank">View full-size figure ↗</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="report-section" id="discussion"><div class="section-kicker">06 / DISCUSSION</div><h2>Discussion</h2><div class="insight"><span>ACTIVITY</span><div><h3>Message volume and service behavior</h3><p>The event-count plots show differences between services and across time. These differences may reflect service activity, but logging frequency and configuration also affect them. We therefore interpret them as patterns in recorded messages rather than direct measures of reliability.</p></div></div><div class="insight"><span>ERRORS</span><div><h3>Error clusters and possible incidents</h3><p>The error timeline shows why looking only at the total number of errors can hide important temporal patterns. Three hours passed our screening threshold. Because the sample has no independently verified incident labels, we cannot measure detection accuracy or identify the cause of any supposed failure.</p></div></div><div class="insight"><span>LIMITATION</span><div><h3>Limits of this demonstration</h3><p>The synthetic records were designed to make the workflow easy to follow. They are suitable for checking the scripts and the presentation of results, not for drawing conclusions about real systems. An analysis of public logs would require a parser matched to the source format and a careful review of the chosen anomaly threshold.</p></div></div></section>
+<section class="report-section" id="learning"><div class="section-kicker">07 / LESSONS</div><h2>What we learned</h2><p>This exercise highlights several practical lessons about log analysis and the interpretation of operating-system activity.</p><div class="learning-grid"><div><b>01</b><h3>Data preparation changes the results</h3><p>Missing timestamps and inconsistent formats can create misleading hourly trends. Validating the records is as important as plotting them.</p></div><div><b>02</b><h3>Counts do not explain causes</h3><p>Event frequency, severity labels, and threshold flags answer different questions. None of them independently establishes why an event occurred.</p></div><div><b>03</b><h3>Link the plots to OS behavior</h3><p>Understanding services, process activity, and error handling helps decide which patterns are worth investigating.</p></div><div><b>04</b><h3>Make the analysis repeatable</h3><p>Keeping the input format, scripts, dependencies, and chosen threshold documented allows others to reproduce the figures.</p></div></div></section>
+<section class="report-section" id="conclusion"><div class="section-kicker">08 / CONCLUSION</div><h2>Conclusion</h2><p>In this demonstration, log records were used to compare service activity, examine changes over time, and identify three hours with elevated error counts under a fixed screening rule. The analysis shows what can be learned from log summaries, but also where their interpretation stops. <strong>Unusual activity is a reason to investigate, not evidence on its own of a system failure.</strong></p></section>
+<section class="report-section" id="reproduce"><div class="section-kicker">09 / CODE</div><h2>Code and reproducibility</h2><p>The code and sample-data generator are provided in the same repository as this report. With Python 3.10 or later, the following commands regenerate the dataset, the five figures, and a JSON summary.</p><pre><code>python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/make_sample.py
 python -m src.analyze --input data/sample/illustrative_logs.csv --output docs/figures
 python -m unittest discover -s tests -v</code></pre><p class="subtle-note">On Windows, activate the environment with <code>.venv\Scripts\activate</code>. The CSV reader expects the demonstration format; raw Loghub data require separate parsing.</p><p><a class="pill-link" href="figures/summary.json">View generated metrics ↗</a> <a class="pill-link" href="https://github.com/isackf/oseeb310-final-report-page">Repository and README ↗</a></p></section>
-<section class="report-section" id="references"><div class="section-kicker">09 / REFERENCES</div><h2>References and team contributions</h2><ol class="refs"><li><a href="https://github.com/logpai/loghub">Loghub</a> public collection of system logs; suggested source for student investigations, <strong>not used to produce the charts on this website</strong>.</li><li><a href="https://pandas.pydata.org/docs/">Pandas documentation</a> dataframe operations and temporal aggregation.</li><li><a href="https://matplotlib.org/stable/">Matplotlib documentation</a>  charts and exported figures.</li></ol><div class="aside-card"><h3>Team contributions</h3><p>In an actual group submission, state each member’s specific contribution, including data preparation, coding, experiments, interpretation, and documentation.</p><p>Include all group members and distinguish their responsibilities.</p></div></section>
+<section class="report-section" id="references"><div class="section-kicker">10 / REFERENCES</div><h2>References and team contributions</h2><ol class="refs"><li><a href="https://github.com/logpai/loghub">Loghub</a> public collection of system logs; suggested source for student investigations, <strong>not used to produce the charts on this website</strong>.</li><li><a href="https://pandas.pydata.org/docs/">Pandas documentation</a> dataframe operations and temporal aggregation.</li><li><a href="https://matplotlib.org/stable/">Matplotlib documentation</a>  charts and exported figures.</li></ol><div class="aside-card"><h3>Team contributions</h3><p>In an actual group submission, state each member’s specific contribution, including data preparation, coding, experiments, interpretation, and documentation.</p><p>Include all group members and distinguish their responsibilities.</p></div></section>
 <footer><span>OS Final Project · Teaching demonstration</span><span>Operating Systems · Example final-project report</span></footer></div></main></body></html>
