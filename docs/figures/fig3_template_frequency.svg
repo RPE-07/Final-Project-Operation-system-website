@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827">Figure 3. Top 10 Recurring Log Message Templates</text>
+<text x="24" y="56" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Total unique extracted templates: 48</text>
+<line x1="300" y1="80" x2="300" y2="420" stroke="#9ca3af" stroke-width="1"/>
+<line x1="300" y1="420" x2="850" y2="420" stroke="#9ca3af" stroke-width="1"/>
+<text x="290" y="101.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">&lt;*&gt; &quot;GET &lt;*&gt; HTTP&lt;*&gt;&quot; status: &lt;*&gt; len: ...</text>
+<rect x="300" y="86.0" width="550.0" height="22.1" fill="#0d9488" rx="3"/>
+<text x="858.0" y="101.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">699</text>
+<text x="290" y="135.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">&lt;*&gt;,&lt;*&gt; &quot;GET &lt;*&gt; HTTP&lt;*&gt;&quot; status: &lt;*&gt; l...</text>
+<rect x="300" y="120.0" width="163.7" height="22.1" fill="#0d9488" rx="3"/>
+<text x="471.7" y="135.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">208</text>
+<text x="290" y="169.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">image &lt;*&gt; at (&lt;*&gt;): checking</text>
+<rect x="300" y="153.9" width="64.5" height="22.1" fill="#0d9488" rx="3"/>
+<text x="372.5" y="169.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">82</text>
+<text x="290" y="203.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">image &lt;*&gt; at (&lt;*&gt;): in use: on this nod...</text>
+<rect x="300" y="187.9" width="64.5" height="22.1" fill="#0d9488" rx="3"/>
+<text x="372.5" y="203.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">82</text>
+<text x="290" y="237.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">Active base files: &lt;*&gt;</text>
+<rect x="300" y="221.9" width="64.5" height="22.1" fill="#0d9488" rx="3"/>
+<text x="372.5" y="237.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">82</text>
+<text x="290" y="271.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">&lt;*&gt; &quot;POST &lt;*&gt; HTTP&lt;*&gt;&quot; status: &lt;*&gt; len:...</text>
+<rect x="300" y="255.9" width="50.4" height="22.1" fill="#0d9488" rx="3"/>
+<text x="358.4" y="271.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">64</text>
+<text x="290" y="305.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">[instance: &lt;*&gt;] VM Resumed (Lifecycle E...</text>
+<rect x="300" y="289.9" width="34.6" height="22.1" fill="#0d9488" rx="3"/>
+<text x="342.6" y="305.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">44</text>
+<text x="290" y="339.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">[instance: &lt;*&gt;] During sync_power_state...</text>
+<rect x="300" y="323.9" width="33.8" height="22.1" fill="#0d9488" rx="3"/>
+<text x="341.8" y="339.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">43</text>
+<text x="290" y="373.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">Unknown base file: &lt;*&gt;</text>
+<rect x="300" y="357.9" width="23.6" height="22.1" fill="#0d9488" rx="3"/>
+<text x="331.6" y="373.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">30</text>
+<text x="290" y="407.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">Removable base files: &lt;*&gt;</text>
+<rect x="300" y="391.9" width="23.6" height="22.1" fill="#0d9488" rx="3"/>
+<text x="331.6" y="407.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">30</text>
+<text x="575.0" y="464" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#374151">Template Occurrence Count (events)</text>
+</svg>

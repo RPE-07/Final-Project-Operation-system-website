@@ -1,0 +1,9 @@
+file_path = "OpenStack_2k.log"  
+
+with open(file_path, "r", encoding="utf-8", errors="replace") as f:
+    lines = f.readlines()
+
+print("Total lines:", len(lines))
+print("---First 10 lines---")
+for i, line in enumerate(lines[:10], start=1):
+    print(f"[{i}] {line.strip()}")

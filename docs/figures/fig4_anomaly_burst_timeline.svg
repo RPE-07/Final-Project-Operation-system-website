@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827">Figure 4. Anomaly Burst Detection Timeline (Threshold = 95th Percentile)</text>
+<text x="24" y="56" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Active Mean = 133.3, SD = 12.9, P95 Threshold = 163.0 (1 burst intervals)</text>
+<line x1="75" y1="80" x2="75" y2="365" stroke="#9ca3af" stroke-width="1"/>
+<line x1="75" y1="365" x2="920" y2="365" stroke="#9ca3af" stroke-width="1"/>
+<line x1="75" y1="365.0" x2="920" y2="365.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="67" y="369.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">0</text>
+<line x1="75" y1="293.8" x2="920" y2="293.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="67" y="297.8" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">40</text>
+<line x1="75" y1="222.5" x2="920" y2="222.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="67" y="226.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">81</text>
+<line x1="75" y1="151.2" x2="920" y2="151.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="67" y="155.2" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">122</text>
+<line x1="75" y1="80.0" x2="920" y2="80.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="67" y="84.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">163</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2" points="75.0,118.5 135.4,148.2 195.7,139.4 256.1,129.0 316.4,137.7 376.8,134.2 437.1,136.0 497.5,99.2 557.9,162.2 618.2,80.0 678.6,160.4 738.9,129.0 799.3,115.0 859.6,129.0 920.0,160.4"/>
+<line x1="75" y1="80.0" x2="920" y2="80.0" stroke="#dc2626" stroke-dasharray="6,4" stroke-width="1.5"/>
+<text x="914" y="74.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#dc2626">P95 Burst Threshold = 163.0</text>
+<circle cx="618.2" cy="80.0" r="4" fill="#dc2626"/>
+<text x="75.0" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:00</text>
+<text x="256.1" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:03</text>
+<text x="437.1" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:06</text>
+<text x="557.9" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:08</text>
+<text x="738.9" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:11</text>
+<text x="920.0" y="387" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#374151">05-16 00:14</text>
+<text x="18" y="222.5" transform="rotate(-90 18,222.5)" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#374151">Event Count (events / min)</text>
+</svg>

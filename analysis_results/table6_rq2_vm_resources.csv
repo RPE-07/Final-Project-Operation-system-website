@@ -1,0 +1,6 @@
+﻿Component,record_count,share_pct_of_rq2
+nova.virt.libvirt.imagecache,336,36.01
+nova.compute.manager,262,28.08
+nova.compute.claims,168,18.01
+nova.virt.libvirt.driver,107,11.47
+nova.compute.resource_tracker,60,6.43
