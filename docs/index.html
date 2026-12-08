@@ -586,8 +586,71 @@
   </div>
 </section>
 
-<section class="report-section" id="learning"><div class="section-kicker">07 / LESSONS</div><h2>What we learned</h2><p>This exercise highlights several practical lessons about log analysis and the interpretation of operating-system activity.</p><div class="learning-grid"><div><b>01</b><h3>Data preparation changes the results</h3><p>Missing timestamps and inconsistent formats can create misleading hourly trends. Validating the records is as important as plotting them.</p></div><div><b>02</b><h3>Counts do not explain causes</h3><p>Event frequency, severity labels, and threshold flags answer different questions. None of them independently establishes why an event occurred.</p></div><div><b>03</b><h3>Link the plots to OS behavior</h3><p>Understanding services, process activity, and error handling helps decide which patterns are worth investigating.</p></div><div><b>04</b><h3>Make the analysis repeatable</h3><p>Keeping the input format, scripts, dependencies, and chosen threshold documented allows others to reproduce the figures.</p></div></div></section>
-<section class="report-section" id="conclusion"><div class="section-kicker">08 / CONCLUSION</div><h2>Conclusion</h2><p>In this demonstration, log records were used to compare service activity, examine changes over time, and identify three hours with elevated error counts under a fixed screening rule. The analysis shows what can be learned from log summaries, but also where their interpretation stops. <strong>Unusual activity is a reason to investigate, not evidence on its own of a system failure.</strong></p></section>
+<section class="report-section" id="learnings">
+  <div class="section-kicker">07 / WHAT WE LEARNED</div>
+  <h2>Key technical takeaways</h2>
+
+  <div class="learning-grid">
+    <div>
+      <b>01</b>
+      <h3>Separating Polling Noise from Burst Workloads</h3>
+      <p>
+        Over 60% of raw infrastructure logs consist of repetitive background polling (<code>GET /servers/detail</code>) and periodic image-cache checks. Partitioning logs by component and time revealed how sharp, event-driven metadata surges (up to 31 requests/min at <code>00:07</code>) superimpose onto steady control-plane polling.
+      </p>
+    </div>
+
+    <div>
+      <b>02</b>
+      <h3>Log Severity Does Not Equal Failure Severity</h3>
+      <p>
+        All 93 abnormal/reliability events—including 41 HTTP <code>404</code> responses, 31 <code>WARNING</code> logs, and 21 runtime exceptions—occurred with 0 <code>ERROR</code>-level entries. Effective OS monitoring requires correlating event templates and timestamps rather than relying solely on severity alerts.
+      </p>
+    </div>
+
+    <div>
+      <b>03</b>
+      <h3>Distributed Race Conditions Are Visible in Sub-Second Timestamps</h3>
+      <p>
+        Aligning timestamps across <code>nova-api</code> and <code>nova-compute</code> revealed how asynchronous teardown creates benign race conditions—specifically when delayed network unplug callbacks trigger <code>No instances found for any event</code> (HTTP <code>404</code>) 1–2 seconds after a VM has already been destroyed.
+      </p>
+    </div>
+
+    <div>
+      <b>04</b>
+      <h3>Reproducible Parsing Pipelines Turn Text into Evidence</h3>
+      <p>
+        Structuring raw text logs via deterministic regex and template extraction (<code>EventId</code> and <code>ADDR</code> parsing) transforms unstructured operational logs into auditable quantitative metrics that any reviewer can independently verify.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 / CONCLUSION -->
+<section class="report-section" id="conclusion">
+  <div class="section-kicker">08 / CONCLUSION</div>
+  <h2>Conclusion</h2>
+
+  <p>
+    Analyzing 2,000 structured OpenStack Nova log records across 10 components demonstrates that template-based parsing and cross-component correlation expose critical cloud and operating-system behaviors that severity-level filtering alone misses:
+  </p>
+
+  <ul class="refs">
+    <li>
+      <strong>Traffic &amp; API Behavior (RQ1):</strong> Control-plane REST API polling maintains a steady baseline (852 records), while instance metadata requests (208 records) arrive in sharp bursts triggered by VM provisioning waves.
+    </li>
+    <li>
+      <strong>VM &amp; Resource Management (RQ2):</strong> OpenStack coordinates virtual machine lifecycles and host capacity (933 records) through a deterministic sequence of admission claims, base-image validation, hypervisor execution, and periodic resource audits.
+    </li>
+    <li>
+      <strong>Anomalies &amp; Reliability (RQ3):</strong> Despite zero <code>ERROR</code>-level logs, payload inspection uncovers 93 abnormal events (HTTP <code>404</code>s, <code>WARNING</code>s, and runtime exceptions), showing that most anomalies stem from benign asynchronous timing races and cache checks rather than service failures.
+    </li>
+  </ul>
+
+  <p>
+    Overall, combining structured log parsing with temporal and component-level grouping provides a reliable, reproducible foundation for diagnosing performance bottlenecks and subtle anomalies in distributed cloud infrastructure.
+  </p>
+</section>
+
 <section class="report-section" id="reproduce"><div class="section-kicker">09 / CODE</div><h2>Code and reproducibility</h2><p>The code and sample-data generator are provided in the same repository as this report. With Python 3.10 or later, the following commands regenerate the dataset, the five figures, and a JSON summary.</p><pre><code>python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
