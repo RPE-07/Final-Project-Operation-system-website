@@ -273,31 +273,21 @@
         <a class="text-link" href="figures/fig5_rq1_api_metadata_timeline.png" target="_blank">View full-size figure ↗</a>
       </article>
     </div>
-     
-      <div class="pipeline-card" id="rq2-pipeline">
+
+      <div class="pipeline-card" id="rq1-pipeline">
         <div class="pipeline-header">
-          <h4>Pipeline 02 — Virtual Machine Lifecycle &amp; Resource Allocation Flow (RQ2)</h4>
-          <span class="pipeline-badge">933 Compute Records (46.65% of Logs)</span>
+          <h4>Pipeline 01 — OpenStack API &amp; Metadata Request Processing Flow (RQ1)</h4>
+          <span class="pipeline-badge">1,060 Total Requests (53.00% of Logs)</span>
         </div>
 
+        <!-- Main Ingress Flow -->
         <div class="pipeline-track">
           <div class="pipeline-step">
             <div>
-              <div class="step-num">Phase 1 · Admission</div>
-              <div class="step-title">Capacity Claim Check</div>
-              <span class="step-comp">nova.compute.claims (168)</span>
-              <p class="step-desc">Validates host RAM (e.g., 2,048 MB), disk (20 GB), and vCPU limits prior to instance creation.</p>
-            </div>
-          </div>
-
-          <div class="pipeline-arrow">→</div>
-
-          <div class="pipeline-step alt-branch">
-            <div>
-              <div class="step-num">Phase 2 · Image Prep</div>
-              <div class="step-title">Base Image Verification</div>
-              <span class="step-comp">nova.virt.libvirt.imagecache (336)</span>
-              <p class="step-desc">Checks local/shared base image files in <code>_base/</code> before hypervisor disk provisioning.</p>
+              <div class="step-num">Stage 1 · Ingress</div>
+              <div class="step-title">Client / Guest HTTP Call</div>
+              <span class="step-comp">GET / POST HTTP/1.1</span>
+              <p class="step-desc">External controllers poll server states while newly booted VMs query cloud-init configs.</p>
             </div>
           </div>
 
@@ -305,37 +295,52 @@
 
           <div class="pipeline-step">
             <div>
-              <div class="step-num">Phase 3 · Execution</div>
-              <div class="step-title">VM Build &amp; State Transitions</div>
-              <span class="step-comp">compute.manager (262) + libvirt (107)</span>
-              <p class="step-desc">Spawns VM on hypervisor (~20s), transitions states (<code>Started</code>, <code>Paused</code>, <code>Resumed</code>, <code>Stopped</code>), and cleans up on destroy.</p>
+              <div class="step-num">Stage 2 · WSGI Routing</div>
+              <div class="step-title">Service Endpoint Dispatch</div>
+              <span class="step-comp">nova.*.wsgi.server</span>
+              <p class="step-desc">Requests split by endpoint: <strong>852</strong> routed to Nova Compute API; <strong>208</strong> to Metadata service.</p>
             </div>
           </div>
 
           <div class="pipeline-arrow">→</div>
 
-          <div class="pipeline-step alt-branch">
+          <div class="pipeline-step">
             <div>
-              <div class="step-num">Phase 4 · Accounting</div>
-              <div class="step-title">Periodic Resource Audit</div>
-              <span class="step-comp">nova.compute.resource_tracker (60)</span>
-              <p class="step-desc">Reconciles physical vs. allocated host memory, disk, and vCPUs across compute cycles.</p>
+              <div class="step-num">Stage 3 · Execution</div>
+              <div class="step-title">Payload &amp; Instance Lookup</div>
+              <span class="step-comp">nova.api.openstack.wsgi</span>
+              <p class="step-desc">Validates request context (<code>[req-...]</code>), queries instance UUID state, or fetches <code>meta_data.json</code>.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-arrow">→</div>
+
+          <div class="pipeline-step warn-branch">
+            <div>
+              <div class="step-num">Stage 4 · HTTP Response</div>
+              <div class="step-title">Status &amp; Latency Logging</div>
+              <span class="step-comp">status: 200 vs. 404</span>
+              <p class="step-desc">Returns <code>200 OK</code> (~0.24s) for active endpoints, or logs <code>404 Not Found</code> (41 cases) for missing VMs/<code>user_data</code>.</p>
             </div>
           </div>
         </div>
-      </div>
 
-    <div class="aside-card log-examples">
-      <h4>Representative RQ1 Log Evidence</h4>
-      <p>
-        <code>Line 1 | 00:00:00.008 | INFO | nova.osapi_compute.wsgi.server | 10.11.10.1 "GET /v2/54fadb412c4e40cdbaed9335e4c35a9e/servers/detail HTTP/1.1" status: 200 len: 1893 time: 0.2477829</code><br>
-        <strong>Selection rationale:</strong> Demonstrates routine Nova REST API request handling (<code>status: 200</code>, latency <code>0.248s</code>) driving steady baseline traffic.
-      </p>
-      <p>
-        <code>Line 41 | 00:00:16.795 | INFO | nova.metadata.wsgi.server | 10.11.21.122,10.11.10.1 "GET /openstack/2012-08-10/meta_data.json HTTP/1.1" status: 200 len: 264 time: 0.2451560</code><br>
-        <strong>Selection rationale:</strong> Captures guest VM cloud-init metadata retrieval via <code>nova.metadata.wsgi.server</code>, explaining the burst spikes during instance boot waves.
-      </p>
-    </div>
+        <!-- Dual Traffic Pattern Breakdown -->
+        <div class="split-lanes">
+          <div class="pipeline-step">
+            <div class="step-num">Lane A · Steady Baseline (80.38%)</div>
+            <div class="step-title">Nova Compute REST API (852 logs)</div>
+            <span class="step-comp">nova.osapi_compute.wsgi.server</span>
+            <p class="step-desc">Driven by continuous <code>GET /servers/detail</code> polling (42–67 req/min, avg. <strong>56.80/min</strong>), maintaining uniform control-plane visibility.</p>
+          </div>
+          <div class="pipeline-step alt-branch">
+            <div class="step-num">Lane B · Episodic Bursts (19.62%)</div>
+            <div class="step-title">Instance Metadata Service (208 logs)</div>
+            <span class="step-comp">nova.metadata.wsgi.server</span>
+            <p class="step-desc">Spikes sharply during VM boot waves—surging from 4 req/min to <strong>31</strong> (<code>00:07</code>) and <strong>28</strong> (<code>00:09</code>) as guest OS kernels fetch network/cloud-init data.</p>
+          </div>
+        </div>
+      </div>
   </div>
 
   <!-- 3. RQ2 ANALYSIS -->
@@ -404,17 +409,55 @@
         <a class="text-link" href="figures/fig6_rq2_vm_resource_components.png" target="_blank">View full-size figure ↗</a>
       </article>
     </div>
+        <div class="pipeline-card" id="rq2-pipeline">
+      <div class="pipeline-header">
+        <h4>Pipeline 02 — Virtual Machine Lifecycle &amp; Resource Allocation Flow (RQ2)</h4>
+        <span class="pipeline-badge">933 Compute Records (46.65% of Logs)</span>
+      </div>
 
-    <div class="aside-card log-examples">
-      <h4>Representative RQ2 Log Evidence</h4>
-      <p>
-        <code>Line 7 | 00:00:04.500 | INFO | nova.compute.manager | [instance: b9000564-fe1a-409b-b8cc-1e88b294cd1d] VM Started (Lifecycle Event)</code><br>
-        <strong>Selection rationale:</strong> Directly records hypervisor VM state transitions managed by <code>nova.compute.manager</code>.
-      </p>
-      <p>
-        <code>Line 64 | 00:00:31.092 | INFO | nova.compute.claims | [instance: 96abccce-8d1f-4e07-b6d1-4b2ab87e23b4] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU</code><br>
-        <strong>Selection rationale:</strong> Shows admission-control resource reservation (2,048 MB RAM, 20 GB disk, 1 vCPU) prior to VM instantiation.
-      </p>
+      <div class="pipeline-track">
+        <div class="pipeline-step">
+          <div>
+            <div class="step-num">Phase 1 · Admission</div>
+            <div class="step-title">Capacity Claim Check</div>
+            <span class="step-comp">nova.compute.claims (168)</span>
+            <p class="step-desc">Validates host RAM (e.g., 2,048 MB), disk (20 GB), and vCPU limits prior to instance creation.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-arrow">→</div>
+
+        <div class="pipeline-step alt-branch">
+          <div>
+            <div class="step-num">Phase 2 · Image Prep</div>
+            <div class="step-title">Base Image Verification</div>
+            <span class="step-comp">nova.virt.libvirt.imagecache (336)</span>
+            <p class="step-desc">Checks local/shared base image files in <code>_base/</code> before hypervisor disk provisioning.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-arrow">→</div>
+
+        <div class="pipeline-step">
+          <div>
+            <div class="step-num">Phase 3 · Execution</div>
+            <div class="step-title">VM Build &amp; State Transitions</div>
+            <span class="step-comp">compute.manager (262) + libvirt (107)</span>
+            <p class="step-desc">Spawns VM on hypervisor (~20s), transitions states (<code>Started</code>, <code>Paused</code>, <code>Resumed</code>, <code>Stopped</code>), and cleans up on destroy.</p>
+          </div>
+        </div>
+
+        <div class="pipeline-arrow">→</div>
+
+        <div class="pipeline-step alt-branch">
+          <div>
+            <div class="step-num">Phase 4 · Accounting</div>
+            <div class="step-title">Periodic Resource Audit</div>
+            <span class="step-comp">nova.compute.resource_tracker (60)</span>
+            <p class="step-desc">Reconciles physical vs. allocated host memory, disk, and vCPUs across compute cycles.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
