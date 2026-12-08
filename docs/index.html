@@ -34,19 +34,19 @@
     <div class="question">
       <span>RQ 01</span>
       <strong>Request Service</strong>
-      <p>How do OpenStack services handle API requests, metadata requests, and communication with other system components over time?</p>
+      <p>How do OpenStack services process API and metadata requests, and how do their activity patterns fluctuate over time?</p>
     </div>
     
     <div class="question">
       <span>RQ 02</span>
       <strong>Managing Activities</strong>
-      <p>How does OpenStack manage virtual machine operations and computing resources throughout its service activities?</p>
+      <p>How does OpenStack manage virtual machine lifecycle operations and allocate computing resources across its service activities?</p>
     </div>
 
     <div class="question">
       <span>RQ 03</span>
       <strong>Frequent Anomalies</strong>
-      <p>What are the most frequently occurring warnings, abnormal and error events in the OpenStack logs?</p>
+      <p>What are the most frequent warning, error, and abnormal events recorded in the OpenStack logs, and which components generate them?</p>
     </div>
   </div>
   
@@ -59,55 +59,49 @@
   <h2>Dataset and preparation</h2>
 
   <p>
-    For this analysis, we use the OpenStack cloud infrastructure log
-    dataset from Loghub (<code>OpenStack_2k</code>), containing 2,000
-    log records collected from OpenStack Nova services. Each record is
-    organized into structured fields, including <code>LineId</code>,
-    <code>Logrecord</code> (source log file), <code>Date</code>,
-    <code>Time</code>, <code>Pid</code>, <code>Level</code>,
-    <code>Component</code>, <code>ADDR</code> (request context),
-    <code>Content</code>, <code>EventId</code>, and
-    <code>EventTemplate</code>. These fields are used to examine
-    service requests, virtual machine operations, resource management,
-    and abnormal events in accordance with the three research questions.
-    The dataset covers approximately 15 minutes of OpenStack activity,
-    providing a short operational snapshot of API communication,
-    compute operations, and service behavior.
+    We analyze the Loghub <code>OpenStack_2k</code> dataset, comprising 2,000 log
+    records collected from OpenStack Nova services over a 15-minute window.
+    Each line is parsed (100% parse rate) into structured fields—<code>LineId</code>,
+    <code>Logrecord</code>, <code>Date</code>, <code>Time</code>, <code>Pid</code>,
+    <code>Level</code>, <code>Component</code>, <code>ADDR</code>,
+    <code>Content</code>, <code>EventId</code>, and <code>EventTemplate</code>—to
+    evaluate API traffic, virtual machine operations, and abnormal events across
+    our three research questions.
   </p>
 
-<div class="stats">
-  <div><b>2,000</b><span>Total log records (10 components)</span></div>
-  <div><b>367</b><span>RQ1: Resource allocation &amp; management (18.35%)</span></div>
-  <div><b>213</b><span>RQ2: VM lifecycle &amp; operations (10.65%)</span></div>
-  <div><b>175</b><span>RQ3: Errors, warnings &amp; reliability (8.75%)</span></div>
-</div>
+  <div class="stats">
+    <div><b>2,000</b><span>Total parsed records (10 components)</span></div>
+    <div><b>1,060</b><span>RQ1: API &amp; metadata traffic (53.00%)</span></div>
+    <div><b>933</b><span>RQ2: VM &amp; resource operations (46.65%)</span></div>
+    <div><b>93</b><span>RQ3: Warnings, 404s &amp; exceptions (4.65%)</span></div>
+  </div>
 
   <div class="two-col">
-  <div>
-    <h3>Data profile &amp; RQ mapping</h3>
-    <dl class="details">
-      <dt>Dataset &amp; window</dt>
-      <dd>Loghub <code>OpenStack_2k</code> — 2,000 logs on 16 May 2017 (<code>00:00:00</code>–<code>00:14:47</code>)</dd>
-      <dt>Components &amp; levels</dt>
-      <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)</dd>
-      <dt>RQ1: VM Lifecycle</dt>
-      <dd><strong>367 records (18.35%)</strong> — VM build, spawn, start, pause, resume, stop, and destroy events</dd>
-      <dt>RQ2: Resource Mgmt</dt>
-      <dd><strong>213 records (10.65%)</strong> — Compute capacity claims and host resource audits (CPU, RAM, disk)</dd>
-      <dt>RQ3: Reliability</dt>
-      <dd><strong>175 records (8.75%)</strong> — 31 <code>WARNING</code> logs, 67 <code>INFO</code>-level HTTP 404/sync anomalies, and 77 health checks</dd>
-    </dl>
+    <div>
+      <h3>Data profile &amp; RQ mapping</h3>
+      <dl class="details">
+        <dt>Dataset &amp; window</dt>
+        <dd>Loghub <code>OpenStack_2k</code> — 2,000 logs on 16 May 2017 (<code>00:00:00</code>–<code>00:14:47</code>)</dd>
+        <dt>Components &amp; levels</dt>
+        <dd>10 Nova components across 3 log files (1,969 <code>INFO</code>, 31 <code>WARNING</code>, 0 <code>ERROR</code>)</dd>
+        <dt>RQ1: API &amp; Metadata</dt>
+        <dd><strong>1,060 records (53.00%)</strong> — 852 Nova API requests and 208 metadata service requests tracked per minute</dd>
+        <dt>RQ2: VM &amp; Resources</dt>
+        <dd><strong>933 records (46.65%)</strong> — Image cache checks (336), compute manager (262), capacity claims (168), libvirt driver (107), and resource tracker (60)</dd>
+        <dt>RQ3: Anomalies &amp; Warnings</dt>
+        <dd><strong>93 unique records (4.65%)</strong> — 41 HTTP 404 responses, 31 <code>WARNING</code> logs, and 21 runtime/HTTP exceptions</dd>
+      </dl>
+    </div>
+    <div class="aside-card">
+      <h3>Filtering &amp; classification logic</h3>
+      <p>
+        <strong>Complete coverage without discarding traffic:</strong> Unlike subsets that drop polling logs, this pipeline classifies nearly all 2,000 records into API/metadata traffic (RQ1: 53.00%) and compute/resource activity (RQ2: 46.65%), leaving only 7 scheduler records outside both groups.
+      </p>
+      <p>
+        <strong>Non-mutually exclusive anomaly tagging:</strong> Because <code>OpenStack_2k</code> contains zero raw <code>ERROR</code> tags, RQ3 cross-cuts the dataset by inspecting message payloads for HTTP <code>404</code> responses and exceptions alongside <code>WARNING</code> severity levels.
+      </p>
+    </div>
   </div>
-  <div class="aside-card">
-    <h3>Why this RQ selection &amp; smaller log subset?</h3>
-    <p>
-      <strong>Why these 3 RQs:</strong> In operating system and cloud log analysis, monitoring system health requires tracking three core pillars: <em>process/VM execution</em> (RQ1), <em>resource allocation</em> (RQ2), and <em>fault/anomaly detection</em> (RQ3).
-    </p>
-    <p>
-      <strong>Why fewer logs are used in the RQs:</strong> Over half of the 2,000 raw records (~1,245 lines) are repetitive background noise—such as routine <code>GET /servers/detail</code> API polling and periodic image-cache scans. Filtering these out isolates the <strong>755 high-value operational records</strong> so real workload bursts and hidden <code>INFO</code>-level anomalies stand out clearly.
-    </p>
-  </div>
-</div>
 </section>
 
 
