@@ -556,31 +556,31 @@
   <h2>Discussion</h2>
 
   <div class="insight">
-    <span>RQ 1</span>
+    <span>RQ 1 · TRAFFIC</span>
     <div>
-      <h3>VM Lifecycle Bursts vs. Background API Noise</h3>
+      <h3>Steady Nova API Baseline vs. Burst-Driven Metadata Traffic</h3>
       <p>
-        While total system log traffic appears steady at roughly 133 records per minute, isolating the <strong>367 VM lifecycle events (18.35%)</strong> reveals sharp workload bursts—such as peaks at <code>00:05</code> and <code>00:09</code>—driven by synchronized build, spawn, pause/resume, and termination cycles. In an operating system and virtualization context, these logs demonstrate how the hypervisor manages instance state transitions predictably (averaging ~20 seconds per build/spawn) once repetitive <code>GET</code> polling noise is filtered out.
+        Across the 15-minute observation window (<code>00:00</code>–<code>00:14</code> UTC), the <strong>1,060 RQ 1 records</strong> show a clear operational split between control-plane API polling and instance metadata lookups. <strong>Nova API</strong> maintains a relatively steady baseline of roughly 42–67 records per minute (<strong>852 total</strong>), whereas <strong>Metadata Service</strong> traffic (<strong>208 total</strong>) fluctuates sharply—spiking to 31 records at <code>00:07</code> and 28 records at <code>00:09</code> to drive overall RQ 1 peaks of 87 and 86 records per minute. This indicates that background control-plane polling remains predictable, while periodic burst traffic stems primarily from newly booted or reconfigured virtual machines querying initialization metadata.
       </p>
     </div>
   </div>
 
   <div class="insight">
-    <span>RQ 2</span>
+    <span>RQ 2 · RESOURCES</span>
     <div>
-      <h3>Proactive Admission Control and Capacity Accounting</h3>
+      <h3>Image Caching and Tiered Compute Resource Coordination</h3>
       <p>
-        Analysis of the <strong>213 resource management records (10.65%)</strong> shows that OpenStack acts as a strict resource allocator through two complementary mechanisms: pre-spawn admission checks (<code>nova.compute.claims</code>) and periodic host audits (<code>nova.compute.resource_tracker</code>). All 21 resource claims succeeded without memory, disk, or vCPU exhaustion, confirming that the compute host maintained sufficient headroom throughout the observed workload.
+        Analysis of the <strong>933 VM operation and resource management records</strong> shows that compute activity is concentrated in image preparation and virtualization execution, led by <code>nova.virt.libvirt.imagecache</code> (<strong>336 records</strong>) and <code>nova.virt.libvirt.driver</code> (<strong>107 records</strong>). Alongside <code>nova.compute.manager</code> (<strong>262 records</strong>), OpenStack pairs pre-execution admission checks in <code>nova.compute.claims</code> (<strong>168 records</strong>) with host capacity accounting in <code>nova.compute.resource_tracker</code> (<strong>60 records</strong>), demonstrating a structured pipeline that balances rapid instance provisioning against host resource safety.
       </p>
     </div>
   </div>
 
   <div class="insight">
-    <span>RQ 3</span>
+    <span>RQ 3 · ANOMALIES</span>
     <div>
-      <h3>Hidden INFO-Level Anomalies and Graceful Recovery</h3>
+      <h3>Zero Raw ERROR Logs Masking 404 and Runtime Anomalies</h3>
       <p>
-        Although the dataset contains zero <code>ERROR</code>-level tags, examining the <strong>175 reliability records (8.75%)</strong> uncovers <strong>98 abnormal events</strong>—31 explicit <code>WARNING</code> logs alongside 67 <code>INFO</code>-level HTTP <code>404</code> exceptions and scheduler sync mismatches. This confirms a critical log-analysis principle: relying solely on severity levels misses over two-thirds of system anomalies, while payload inspection and cross-component correlation reveal how OpenStack detects and self-recovers from transient state drift.
+        Although the dataset contains <strong>0 <code>Raw Level: ERROR</code></strong> entries, examining abnormal and warning categories uncovers <strong>93 notable events</strong>—comprising <strong>41 HTTP 404 / Not Found</strong> responses, <strong>31 <code>WARNING</code> Level</strong> logs, and <strong>21 HTTP / Runtime Exception</strong> events. This confirms a critical log-analysis insight: relying solely on <code>ERROR</code>-level severity tags overlooks recurring resource lookup misses (404) and handled runtime exceptions, making multi-category and payload-level inspection essential for accurate fault diagnosis.
       </p>
     </div>
   </div>
