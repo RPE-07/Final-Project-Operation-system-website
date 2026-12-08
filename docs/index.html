@@ -254,7 +254,7 @@
   <div class="rq-block" id="rq1-results">
     <h3>2. RQ1 — API &amp; Metadata Request Traffic Over Time (1,060 records / 53.00%)</h3>
     <p>
-      <strong>Answer to RQ1:</strong> OpenStack processes <strong>852 Nova API requests</strong> (80.38% of RQ1) and <strong>208 metadata service requests</strong> (19.62%) across the 15-minute interval (averaging <strong>70.67 records/min</strong>). While Nova API traffic remains relatively stable (42–67 records/min, avg. 56.80/min) due to continuous status polling, metadata requests arrive in sharp, episodic spikes—surging from 4–6 records/min during idle periods to peaks at <code>00:07</code> (31 requests) and <code>00:09</code> (28 requests) whenever newly booted instances query network configuration and <code>meta_data.json</code>.
+       OpenStack processes <strong>852 Nova API requests</strong> (80.38% of RQ1) and <strong>208 metadata service requests</strong> (19.62%) across the 15-minute interval (averaging <strong>70.67 records/min</strong>). While Nova API traffic remains relatively stable (42–67 records/min, avg. 56.80/min) due to continuous status polling, metadata requests arrive in sharp, episodic spikes—surging from 4–6 records/min during idle periods to peaks at <code>00:07</code> (31 requests) and <code>00:09</code> (28 requests) whenever newly booted instances query network configuration and <code>meta_data.json</code>.
     </p>
 
     <div class="figure-list">
@@ -273,6 +273,57 @@
         <a class="text-link" href="figures/fig5_rq1_api_metadata_timeline.png" target="_blank">View full-size figure ↗</a>
       </article>
     </div>
+     
+      <div class="pipeline-card" id="rq2-pipeline">
+        <div class="pipeline-header">
+          <h4>Pipeline 02 — Virtual Machine Lifecycle &amp; Resource Allocation Flow (RQ2)</h4>
+          <span class="pipeline-badge">933 Compute Records (46.65% of Logs)</span>
+        </div>
+
+        <div class="pipeline-track">
+          <div class="pipeline-step">
+            <div>
+              <div class="step-num">Phase 1 · Admission</div>
+              <div class="step-title">Capacity Claim Check</div>
+              <span class="step-comp">nova.compute.claims (168)</span>
+              <p class="step-desc">Validates host RAM (e.g., 2,048 MB), disk (20 GB), and vCPU limits prior to instance creation.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-arrow">→</div>
+
+          <div class="pipeline-step alt-branch">
+            <div>
+              <div class="step-num">Phase 2 · Image Prep</div>
+              <div class="step-title">Base Image Verification</div>
+              <span class="step-comp">nova.virt.libvirt.imagecache (336)</span>
+              <p class="step-desc">Checks local/shared base image files in <code>_base/</code> before hypervisor disk provisioning.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-arrow">→</div>
+
+          <div class="pipeline-step">
+            <div>
+              <div class="step-num">Phase 3 · Execution</div>
+              <div class="step-title">VM Build &amp; State Transitions</div>
+              <span class="step-comp">compute.manager (262) + libvirt (107)</span>
+              <p class="step-desc">Spawns VM on hypervisor (~20s), transitions states (<code>Started</code>, <code>Paused</code>, <code>Resumed</code>, <code>Stopped</code>), and cleans up on destroy.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-arrow">→</div>
+
+          <div class="pipeline-step alt-branch">
+            <div>
+              <div class="step-num">Phase 4 · Accounting</div>
+              <div class="step-title">Periodic Resource Audit</div>
+              <span class="step-comp">nova.compute.resource_tracker (60)</span>
+              <p class="step-desc">Reconciles physical vs. allocated host memory, disk, and vCPUs across compute cycles.</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
     <div class="aside-card log-examples">
       <h4>Representative RQ1 Log Evidence</h4>
@@ -291,7 +342,7 @@
   <div class="rq-block" id="rq2-results">
     <h3>3. RQ2 — Virtual Machine Operations &amp; Resource Management (933 records / 46.65%)</h3>
     <p>
-      <strong>Answer to RQ2:</strong> OpenStack coordinates VM lifecycle execution and compute resource accounting through five specialized compute and virtualization components (averaging <strong>62.20 records/min</strong>, peaking at 76 in <code>00:09</code>). Storage image verification leads compute activity via <code>nova.virt.libvirt.imagecache</code> (336 records / 36.01%), followed by lifecycle orchestration in <code>nova.compute.manager</code> (262 / 28.08%), pre-spawn admission checks in <code>nova.compute.claims</code> (168 / 18.01%), hypervisor execution in <code>nova.virt.libvirt.driver</code> (107 / 11.47%), and periodic capacity audits in <code>nova.compute.resource_tracker</code> (60 / 6.43%).
+       OpenStack coordinates VM lifecycle execution and compute resource accounting through five specialized compute and virtualization components (averaging <strong>62.20 records/min</strong>, peaking at 76 in <code>00:09</code>). Storage image verification leads compute activity via <code>nova.virt.libvirt.imagecache</code> (336 records / 36.01%), followed by lifecycle orchestration in <code>nova.compute.manager</code> (262 / 28.08%), pre-spawn admission checks in <code>nova.compute.claims</code> (168 / 18.01%), hypervisor execution in <code>nova.virt.libvirt.driver</code> (107 / 11.47%), and periodic capacity audits in <code>nova.compute.resource_tracker</code> (60 / 6.43%).
     </p>
 
     <table>
@@ -371,7 +422,7 @@
   <div class="rq-block" id="rq3-results">
     <h3>4. RQ3 — Warnings, Abnormal &amp; Error Events (93 unique records / 4.65%)</h3>
     <p>
-      <strong>Answer to RQ3:</strong> Although zero records are logged at <code>ERROR</code> severity, content-aware filtering uncovers <strong>93 unique abnormal records</strong>: <strong>41 HTTP 404 / Not Found</strong> responses, <strong>31 <code>WARNING</code>-level</strong> logs, and <strong>21 HTTP / runtime exceptions</strong>. Notably, 62 of these 93 events (66.67%) are masked under <code>INFO</code> severity, while <code>nova.virt.libvirt.imagecache</code> accounts for nearly all explicit warnings (30 unrecognized base-file warnings) and <code>nova.api.openstack.wsgi</code> / <code>nova.metadata.wsgi.server</code> generate the HTTP <code>404</code> and exception payloads.
+       Although zero records are logged at <code>ERROR</code> severity, content-aware filtering uncovers <strong>93 unique abnormal records</strong>: <strong>41 HTTP 404 / Not Found</strong> responses, <strong>31 <code>WARNING</code>-level</strong> logs, and <strong>21 HTTP / runtime exceptions</strong>. Notably, 62 of these 93 events (66.67%) are masked under <code>INFO</code> severity, while <code>nova.virt.libvirt.imagecache</code> accounts for nearly all explicit warnings (30 unrecognized base-file warnings) and <code>nova.api.openstack.wsgi</code> / <code>nova.metadata.wsgi.server</code> generate the HTTP <code>404</code> and exception payloads.
     </p>
 
     <table>
