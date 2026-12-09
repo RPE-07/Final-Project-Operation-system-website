@@ -1,11 +1,11 @@
-Markdown# Operating Systems Final Project — OpenStack Cloud Log Analysis
+# Operating Systems Final Project — OpenStack Cloud Log Analysis
 
 **Project Title:** Investigating Operating System & Cloud Infrastructure Behavior Through OpenStack Nova Log Analysis  
 **Course:** EEB310 Operating Systems — Yuan Ze University  
 **Instructor:** Isack Farady  
 **Status:** Completed Final Project  
 
-[View Live Report Website](https://rpe-07.github.io/Final-Project-Operation-system-website/) · [GitHub Repository](https://github.com/RPE-07/Final-Project-Operation-system-website) · [Reproduce the Analysis](#reproduce-the-analysis)
+[View Live Report Website](https://rpe-07.github.io/Final-Project-Operation-system-website/) · [GitHub Repository](https://github.com/RPE-07/Final-Project-Operation-system-website) · [Reproduce the Analysis](#7-reproduce-the-analysis)
 
 ---
 
@@ -25,10 +25,10 @@ This project investigates 2,000 structured OpenStack Nova log records (`OpenStac
 
 ## 2. Dataset Profile & Methodology
 
-* **Source:** [Loghub (LogPAI) — OpenStack Dataset](https://github.com/logpai/loghub/tree/master/OpenStack) (`OpenStack_2k.log`)
-* **Scope:** 2,000 raw log lines parsed at a **100% match rate** (`table1_dataset_profile.csv`) across 10 Nova components and 43 abstracted event templates (`EventId` `E1`–`E43`).
-* **Severity Distribution:** 1,969 `INFO` (98.45%), 31 `WARNING` (1.55%), and 0 `ERROR` (0.00%).
-* **Throughput Baseline:** Average of **133.33 records/min** (ranging from a low of 116 at `00:08` to a peak of 163 at `00:09`).
+- **Source:** [Loghub (LogPAI) — OpenStack Dataset](https://github.com/logpai/loghub/tree/master/OpenStack) (`OpenStack_2k.log`)
+- **Scope:** 2,000 raw log lines parsed at a **100% match rate** (`table1_dataset_profile.csv`) across 10 Nova components and 43 abstracted event templates (`EventId` `E1`–`E43`).
+- **Severity Distribution:** 1,969 `INFO` (98.45%), 31 `WARNING` (1.55%), and 0 `ERROR` (0.00%).
+- **Throughput Baseline:** Average of **133.33 records/min** (ranging from a low of 116 at `00:08` to a peak of 163 at `00:09`).
 
 ### Analytical Pipeline
 
@@ -50,10 +50,10 @@ This project investigates 2,000 structured OpenStack Nova log records (`OpenStac
 
 ## 4. Discussion & Key Technical Takeaways
 
-* **Steady Control-Plane Polling vs. Episodic Metadata Bursts:** Background `GET /servers/detail` polling (852 records) creates a predictable operational baseline, whereas guest OS `cloud-init` metadata queries (208 records) spike sharply during VM boot waves.
-* **Tiered Compute & Virtualization Coordination:** OpenStack enforces atomic admission control (`nova.compute.claims`, 168 records) and base-image checks (`imagecache`, 336 records) prior to hypervisor execution (~20s per VM build across `compute.manager` and `libvirt.driver`), continuously reconciling host capacity (`64,172 MB RAM`, `16 vCPUs`) via `resource_tracker`.
-* **Severity Does Not Equal Failure Severity:** Zero records carried an `ERROR` tag, yet 93 abnormal events occurred—highlighting that payload-level inspection and event-template grouping are mandatory in distributed OS monitoring.
-* **Sub-Second Distributed Race Conditions:** Aligning timestamps across `nova-api` and `nova-compute` reveals that delayed network unplug callbacks (`No instances found for any event`, HTTP `404`) occur 1–2 seconds after VM destruction—representing benign asynchronous teardown races rather than service crashes.
+- **Steady Control-Plane Polling vs. Episodic Metadata Bursts:** Background `GET /servers/detail` polling (852 records) creates a predictable operational baseline, whereas guest OS `cloud-init` metadata queries (208 records) spike sharply during VM boot waves.
+- **Tiered Compute & Virtualization Coordination:** OpenStack enforces atomic admission control (`nova.compute.claims`, 168 records) and base-image checks (`imagecache`, 336 records) prior to hypervisor execution (~20s per VM build across `compute.manager` and `libvirt.driver`), continuously reconciling host capacity (`64,172 MB RAM`, `16 vCPUs`) via `resource_tracker`.
+- **Severity Does Not Equal Failure Severity:** Zero records carried an `ERROR` tag, yet 93 abnormal events occurred—highlighting that payload-level inspection and event-template grouping are mandatory in distributed OS monitoring.
+- **Sub-Second Distributed Race Conditions:** Aligning timestamps across `nova-api` and `nova-compute` reveals that delayed network unplug callbacks (`No instances found for any event`, HTTP `404`) occur 1–2 seconds after VM destruction—representing benign asynchronous teardown races rather than service crashes.
 
 ---
 
@@ -83,8 +83,31 @@ Final-Project-Operation-system-website/
     ├── index.md                                # Plain Markdown report overview
     ├── assets/style.css                        # Custom responsive stylesheet & flow pipelines
     └── figures/                                # Seven generated figures (4 SVG + 3 PNG)
-6. Visualizations (docs/figures/)FigureFileSectionAnalytical PurposeFigure 01fig1_component_distribution.svgOverall BaselineDistribution of all 2,000 log records across the 10 Nova components.Figure 02fig2_activity_timeline.svgOverall BaselineMinute-by-minute system throughput (00:00–00:14, averaging 133.33 logs/min).Figure 03fig3_template_frequency.svgOverall BaselineDominance of HTTP GET polling (E25: 931 records) and image-cache verification templates.Figure 04fig5_rq1_api_metadata_timeline.pngRQ1 AnalysisComparison of steady Nova API polling vs. bursty Metadata Service spikes (00:07, 00:09).Figure 05fig6_rq2_vm_resource_components.pngRQ2 AnalysisWorkload distribution across the 5 compute and virtualization components (933 records).Figure 06fig7_rq3_anomalies_breakdown.pngRQ3 AnalysisBreakdown of HTTP 404s (41), WARNINGs (31), and exceptions (21) vs. zero ERROR logs.Figure 07fig4_anomaly_burst_timeline.svgRQ3 AnalysisTemporal clustering of anomalies and instance-level fluctuation behavior across 45 VM UUIDs.7. Reproduce the AnalysisPython 3.10 or later is recommended.Bash# 1. Clone the repository
-git clone [https://github.com/RPE-07/Final-Project-Operation-system-website.git](https://github.com/RPE-07/Final-Project-Operation-system-website.git)
+```
+
+---
+
+## 6. Visualizations (`docs/figures/`)
+
+| Figure | File Name | Format | Section | Analytical Purpose & OS Interpretation |
+| :--- | :--- | :---: | :--- | :--- |
+| **Figure 01** | `fig1_component_distribution.svg` | SVG | Overall Baseline | Distribution of all 2,000 log records across the 10 Nova components, showing API and image-cache dominance. |
+| **Figure 02** | `fig2_activity_timeline.svg` | SVG | Overall Baseline | Minute-by-minute system throughput (`00:00`–`00:14`, averaging 133.33 logs/min) establishing the operational baseline. |
+| **Figure 03** | `fig3_template_frequency.svg` | SVG | Overall Baseline | Frequency of top event templates, highlighting HTTP `GET` polling (`E25`: 931 records) and cache verification pairs. |
+| **Figure 04** | `fig5_rq1_api_metadata_timeline.png` | PNG | RQ1 Analysis | Contrasts steady Nova API polling (852 logs) against bursty Metadata Service spikes (`00:07`, `00:09`). |
+| **Figure 05** | `fig6_rq2_vm_resource_components.png` | PNG | RQ2 Analysis | Workload distribution across the five compute and virtualization components (`933` records) managing VM lifecycles and resources. |
+| **Figure 06** | `fig7_rq3_anomalies_breakdown.png` | PNG | RQ3 Analysis | Breakdown of HTTP `404`s (41), `WARNING`s (31), and runtime exceptions (21) vs. zero raw `ERROR` logs. |
+| **Figure 07** | `fig4_anomaly_burst_timeline.svg` | SVG | RQ3 Analysis | Temporal clustering of anomalies and instance-level fluctuation evaluation across 45 VM UUIDs. |
+
+---
+
+## 7. Reproduce the Analysis
+
+Python 3.10 or later is recommended.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/RPE-07/Final-Project-Operation-system-website.git
 cd Final-Project-Operation-system-website
 
 # 2. Create and activate a virtual environment
@@ -97,4 +120,28 @@ pip install -r requirements.txt
 # 4. Run the parsing, analysis, and visualization scripts
 python src/run_openstack_analysis.py
 python src/make_tables_5_to_7.py
-8. Team ContributionsMember NameStudent IDPrimary ResponsibilitiesContributionRaihan1133741Website architecture & GitHub Pages deployment, research methodology design, and report integration25%于承右1140418Python log-parsing pipeline, quantitative data analysis (RQ1–RQ3), and technical sections20%沈冠廷1140430Section 05 — Results interpretation and figure preparation13%賴丞維1140426Section 06 — Discussion and cross-RQ synthesis13%張凱傑1140403Section 07 — Key technical takeaways (What We Learned)13%張富陽1140427Section 08 — Conclusion and summary of findings13%翁百諒1140441Section 05 — Results and figure support3%9. ReferencesLoghub (LogPAI): J. Zhu et al., "Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics," IEEE ISSRE, 2023. Dataset URL: https://github.com/logpai/loghub/tree/master/OpenStackPandas: The pandas development team, pandas-dev/pandas: Pandas Documentation, https://pandas.pydata.org/docs/Matplotlib: J. D. Hunter, "Matplotlib: A 2D Graphics Environment," Computing in Science & Engineering, 2007, https://matplotlib.org/stable/
+```
+
+---
+
+## 8. Team Contributions
+
+| Member Name | Student ID | Primary Responsibilities | Contribution |
+| :--- | :--- | :--- | :---: |
+| **Raihan** | 1133741 | Website architecture & GitHub Pages deployment, research methodology design, and report integration | **25%** |
+| **于承右** | 1140418 | Python log-parsing pipeline, quantitative data analysis (RQ1–RQ3), and technical sections | **20%** |
+| **沈冠廷** | 1140430 | Section 05 — Results interpretation and figure preparation | **13%** |
+| **賴丞維** | 1140426 | Section 06 — Discussion and cross-RQ synthesis | **13%** |
+| **張凱傑** | 1140403 | Section 07 — Key technical takeaways (What We Learned) | **13%** |
+| **張富陽** | 1140427 | Section 08 — Conclusion and summary of findings | **13%** |
+| **翁百諒** | 1140441 | Section 05 — Results and figure support | **3%** |
+
+---
+
+## 9. References
+
+1. **Operating System Concepts (10th Edition):** A. Silberschatz, P. B. Galvin, and G. Gagne, *Operating System Concepts*, 10th ed., Wiley, 2018 (Process Management, Virtualization, and File System Principles)[cite: 11].
+2. **Course Lecture Notes:** Isack Farady, *EEB310 Operating Systems — Chapter 2: System & OS Log Analysis Basics*, Yuan Ze University[cite: 9, 12].
+3. **Loghub (LogPAI):** J. Zhu et al., *"Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,"* IEEE ISSRE, 2023. Dataset URL: [https://github.com/logpai/loghub/tree/master/OpenStack](https://github.com/logpai/loghub/tree/master/OpenStack)
+4. **Pandas Documentation:** The pandas development team, *pandas-dev/pandas: Pandas Documentation*, [https://pandas.pydata.org/docs/](https://pandas.pydata.org/docs/)
+5. **Matplotlib Documentation:** J. D. Hunter, *"Matplotlib: A 2D Graphics Environment,"* Computing in Science & Engineering, 2007, [https://matplotlib.org/stable/](https://matplotlib.org/stable/)
