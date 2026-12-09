@@ -651,11 +651,29 @@
   </p>
 </section>
 
-<section class="report-section" id="reproduce"><div class="section-kicker">09 / CODE</div><h2>Code and reproducibility</h2><p>The code and sample-data generator are provided in the same repository as this report. With Python 3.10 or later, the following commands regenerate the dataset, the five figures, and a JSON summary.</p><pre><code>python -m venv .venv
+<!-- 09 / CODE -->
+<section class="report-section" id="code">
+  <div class="section-kicker">09 / CODE</div>
+  <h2>Code and reproducibility</h2>
+  <p>
+    All parsing scripts, structured datasets, and visualization pipelines are hosted in this repository. With Python 3.10 or later, run the commands below to reproduce the parsed log tables in <code>analysis_results/</code> and all seven figures in <code>docs/figures/</code> directly from <code>OpenStack_2k.log</code>:
+  </p>
+
+  <pre>python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python scripts/make_sample.py
-python -m src.analyze --input data/sample/illustrative_logs.csv --output docs/figures
-python -m unittest discover -s tests -v</code></pre><p class="subtle-note">On Windows, activate the environment with <code>.venv\Scripts\activate</code>. The CSV reader expects the demonstration format; raw Loghub data require separate parsing.</p><p><a class="pill-link" href="figures/summary.json">View generated metrics ↗</a> <a class="pill-link" href="https://github.com/isackf/oseeb310-final-report-page">Repository and README ↗</a></p></section>
+python src/openstack_analysis.py --input data/OpenStack_2k.log --output analysis_results --figures docs/figures</pre>
+
+  <p class="subtle-note">
+    On Windows PowerShell, activate the environment with <code>.venv\Scripts\Activate.ps1</code>. The script automatically parses raw Loghub OpenStack lines using deterministic regex rules before computing RQ1–RQ3 metrics and rendering both SVG and PNG figures.
+  </p>
+
+  <div>
+    <a class="pill-link" href="../analysis_results/" target="_blank">Browse generated CSVs ↗</a>
+    <a class="pill-link" href="../src/run_openstack_analysis.py" target="_blank">View analysis script ↗</a>
+    <a class="pill-link" href="../README.md" target="_blank">Repository &amp; README ↗</a>
+  </div>
+</section>
+
 <section class="report-section" id="references"><div class="section-kicker">10 / REFERENCES</div><h2>References and team contributions</h2><ol class="refs"><li><a href="https://github.com/logpai/loghub">Loghub</a> public collection of system logs; suggested source for student investigations, <strong>not used to produce the charts on this website</strong>.</li><li><a href="https://pandas.pydata.org/docs/">Pandas documentation</a> dataframe operations and temporal aggregation.</li><li><a href="https://matplotlib.org/stable/">Matplotlib documentation</a>  charts and exported figures.</li></ol><div class="aside-card"><h3>Team contributions</h3><p>In an actual group submission, state each member’s specific contribution, including data preparation, coding, experiments, interpretation, and documentation.</p><p>Include all group members and distinguish their responsibilities.</p></div></section>
 <footer><span>OS Final Project · Teaching demonstration</span><span>Operating Systems · Example final-project report</span></footer></div></main></body></html>
