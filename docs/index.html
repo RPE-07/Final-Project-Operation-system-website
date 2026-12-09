@@ -659,10 +659,23 @@
     All parsing scripts, structured datasets, and visualization pipelines are hosted in this repository. With Python 3.10 or later, run the commands below to reproduce the parsed log tables in <code>analysis_results/</code> and all seven figures in <code>docs/figures/</code> directly from <code>OpenStack_2k.log</code>:
   </p>
 
-  <pre>python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python src/openstack_analysis.py --input data/OpenStack_2k.log --output analysis_results --figures docs/figures</pre>
+  <pre>
+    # 1. Clone the repository
+    git clone [https://github.com/RPE-07/Final-Project-Operation-system-website.git](https://github.com/RPE-07/Final-Project-Operation-system-website.git)
+    cd Final-Project-Operation-system-website
+
+    # 2. Create and activate a virtual environment
+    python -m venv .venv
+    source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+    # 3. Install dependencies
+    pip install -r requirements.txt
+
+    # 4. Run the parsing, analysis, and visualization scripts
+    python src/run_openstack_analysis.py
+    python src/make_tables_5_to_7.py
+
+</pre>
 
   <p class="subtle-note">
     On Windows PowerShell, activate the environment with <code>.venv\Scripts\Activate.ps1</code>. The script automatically parses raw Loghub OpenStack lines using deterministic regex rules before computing RQ1–RQ3 metrics and rendering both SVG and PNG figures.
