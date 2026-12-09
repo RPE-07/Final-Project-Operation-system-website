@@ -118,7 +118,135 @@
     padding: 4px 0;
   }
 }
+    /* =========================================================
+      POLISH & VISUAL ENHANCEMENTS
+      ========================================================= */
+
+    /* 1. Smooth transitions across interactive elements */
+    .sidebar nav a,
+    .pill-link,
+    .figure-card,
+    .question,
+    .pipeline-step {
+      transition: all 0.2s ease;
+    }
+
+    /* 2. Refined Sidebar Navigation & Custom Scrollbar */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #284750;
+      border-radius: 3px;
+    }
+    .sidebar nav a {
+      border-left: 3px solid transparent;
+    }
+    .sidebar nav a:hover,
+    .sidebar nav a:focus {
+      background: #213e47;
+      border-left-color: #a7d9ca;
+      padding-left: 15px;
+    }
+
+    /* 3. Inline Code Pills & Long OpenStack Log Wrapping */
+    :not(pre) > code {
+      background: #eef4f2;
+      color: #15534c;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid #dce7e3;
+      word-break: break-word;
+    }
+    .log-examples {
+      margin-top: 22px;
+      border-left: 4px solid var(--accent);
+    }
+    .log-examples h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .log-examples code {
+      display: block;
+      background: #162e36;
+      color: #e5f2ef;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      margin-bottom: 6px;
+      overflow-x: auto;
+      word-break: normal;
+    }
+
+    /* 4. Figure Card & Question Card Hover Elevation */
+    .figure-card:hover,
+    .question:hover {
+      border-color: #bdd5ce;
+      box-shadow: 0 10px 28px rgba(19, 43, 51, 0.06);
+      transform: translateY(-2px);
+    }
+    .pill-link:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* 5. Enhanced Tables (Zebra Hover & Rounded Frame) */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 22px 0;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: var(--soft);
+      color: #154641;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background: #f7faf8;
+    }
+
+    /* 6. Clean PDF / Print Layout */
+    @media print {
+      .sidebar, .mobilebar, .text-link, .pill-link {
+        display: none !important;
+      }
+      main {
+        margin-left: 0 !important;
+      }
+      .content {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .figure-card, .pipeline-card, .aside-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
 
 table{width:100%;border-collapse:collapse;margin:22px 0;font-size:13px;background:#fff;border:1px solid var(--line)}
 th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:var(--soft);color:var(--ink);font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+
