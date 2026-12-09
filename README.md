@@ -1,9 +1,8 @@
 # Operating Systems Final Project — OpenStack Cloud Log Analysis
 
-**Project Title:** Investigating Operating System & Cloud Infrastructure Behavior Through OpenStack Nova Log Analysis  
+**Project Title:** Analyzing OpenStack system behavior through log data  
 **Course:** EEB310 Operating Systems — Yuan Ze University  
 **Instructor:** Isack Farady  
-**Status:** Completed Final Project  
 
 [View Live Report Website](https://rpe-07.github.io/Final-Project-Operation-system-website/) · [GitHub Repository](https://github.com/RPE-07/Final-Project-Operation-system-website) · [Reproduce the Analysis](#7-reproduce-the-analysis)
 
