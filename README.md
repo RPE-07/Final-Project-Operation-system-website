@@ -1,88 +1,72 @@
+# Operating Systems Final Project — OpenStack Cloud Log Analysis
 
-# Operating Systems Final Project — Example Repository
+**Project Title:** Investigating Operating System & Cloud Infrastructure Behavior Through OpenStack Nova Log Analysis  
+**Course:** EEB310 Operating Systems — Yuan Ze University  
+**Status:** Completed Final Project  
 
-**Demonstration topic:** Investigating Operating System Behavior Through System Log Analysis  
-**Status:** Teaching example — **not** a completed student project.
+[View Live Report Website](https://rpe-07.github.io/Final-Project-Operation-system-website/) · [GitHub Repository](https://github.com/RPE-07/Final-Project-Operation-system-website) · [Reproduce the Analysis](#reproduce-the-analysis)
 
-[View the report website](https://isackf.github.io/oseeb310-final-report-page/) · [Course source datasets](#real-dataset-for-the-final-project) · [Reproduce the example](#run-the-example)
+---
 
-## Research motivation
+## Project Overview & Motivation
 
-System logs record events from services and processes. Counts, repeated patterns, and bursts can provide evidence of activity, but an unusual event **does not automatically mean a confirmed failure**.
+Modern cloud infrastructure platforms like **OpenStack** rely on distributed operating-system services—managing REST APIs, inter-process communication (IPC), virtual machine lifecycles, and physical compute resources. System logs serve as the primary diagnostic record of these operations. However, raw log volume is heavily dominated by repetitive background polling, and critical fault signals frequently appear under `INFO` severity rather than explicit `ERROR` tags.
 
-### Example research questions
+This project investigates 2,000 structured OpenStack Nova log records (`OpenStack_2k.log`) collected over a 15-minute operational window (`00:00:00`–`00:14:47` UTC, May 16, 2017) across 10 system components to answer three research questions:
 
-1. Which services and event types appear most frequently during the observation period?
-2. Are warning/error events evenly distributed over time, or concentrated in specific periods?
-3. Do simple anomaly criteria identify time windows that merit manual inspection?
+### Research Questions
 
-> **Important:** This repository uses **synthetic, illustrative data** generated locally to demonstrate repository organization and reproducible analysis. These results are **not findings from Linux or OpenStack**. For the final project, students must use an independently selected, documented public dataset and produce their own research questions and interpretation.
+1. **RQ1 (Traffic & API Behavior):** *How do OpenStack services process API and metadata requests, and how do their activity patterns fluctuate over time?*
+2. **RQ2 (VM & Resource Management):** *How does OpenStack manage virtual machine lifecycle operations and allocate computing resources across its service activities?*
+3. **RQ3 (Anomaly & Error Analysis):** *What are the most frequent warning, error, and abnormal events recorded in the OpenStack logs, and which components generate them?*
 
-## Repository structure
+---
+
+## Dataset Profile & Methodology
+
+* **Source:** [Loghub (LogPAI) — OpenStack Dataset](https://github.com/logpai/loghub/tree/master/OpenStack) (`OpenStack_2k.log`)
+* **Scope:** 2,000 raw log lines parsed at a **100% match rate** (`table1_dataset_profile.csv`) across 10 Nova components and 43 abstracted event templates (`EventId` `E1`–`E43`).
+* **Severity Distribution:** 1,969 `INFO` (98.45%), 31 `WARNING` (1.55%), and 0 `ERROR` (0.00%).
+* **Analytical Pipeline:**
+  1. **Deterministic Regex & Template Extraction:** Parses `Date`, `Time`, `Pid`, `Level`, `Component`, `ADDR` (`req-<UUID>`), and `Content`, replacing dynamic tokens (UUIDs, IPs, paths, durations) with `<*>`.
+  2. **Component & Payload Classification:** Maps logs into RQ1 (1,060 API & metadata records), RQ2 (933 VM & compute resource records), and RQ3 (93 unique warning, HTTP `404`, and runtime exception records).
+  3. **Temporal & Cross-Component Correlation:** Aggregates minute-by-minute activity and aligns timestamps across `nova-api` and `nova-compute` to trace asynchronous race conditions and burst workloads.
+
+---
+
+## Summary of Key Findings
+
+| Research Question | Scope & Volume | Key Analytical Findings |
+| :--- | :--- | :--- |
+| **RQ1: API & Metadata Traffic** | **1,060 records** (53.00%) | **Nova API** maintains a steady polling baseline of **852 records** (42–67 req/min, avg. 56.80/min), while **Metadata Service** traffic (**208 records**) arrives in sharp boot-driven bursts—peaking at **31 req/min** (`00:07`) and **28 req/min** (`00:09`). |
+| **RQ2: VM & Resource Mgmt** | **933 records** (46.65%) | Workload is coordinated across five compute/virtualization components: `imagecache` (**336** / 36.01%), `compute.manager` (**262** / 28.08%), `claims` (**168** / 18.01%), `libvirt.driver` (**107** / 11.47%), and `resource_tracker` (**60** / 6.43%), balancing ~20s VM builds against host capacity (`64,172 MB RAM`, `16 vCPUs`). |
+| **RQ3: Anomalies & Reliability** | **93 unique events** (4.65%) | Despite **0 raw `ERROR` logs**, payload filtering uncovers **41 HTTP `404` / Not Found** responses, **31 `WARNING` logs** (30 from `imagecache`), and **21 HTTP / runtime exceptions**—proving that 66.67% of anomalies are masked under `INFO` severity due to benign asynchronous teardown races. |
+
+---
+
+## Repository Structure
 
 ```text
-.
-├── README.md                    # Fast overview and reproduction guide
-├── requirements.txt            # Dependencies
-├── data/sample/                # Generated illustration only
-├── scripts/make_sample.py      # Reproducible synthetic-data generator
-├── src/analyze.py              # Reusable analysis and figure generation
-├── tests/test_analysis.py      # Basic unit tests
-├── docs/index.html             # Complete GitHub Pages report website
-├── docs/assets/style.css       # Responsive documentation styling
-├── docs/index.md               # Plain Markdown report alternative
-├── docs/figures/               # Five generated charts
-└── .github/workflows/check.yml # Test workflow
-```
-
-## Run the example
-
-Python 3.10+ is recommended.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate    # Windows: .venv\\Scripts\\activate
-pip install -r requirements.txt
-python scripts/make_sample.py
-python -m src.analyze --input data/sample/illustrative_logs.csv --output docs/figures
-python -m unittest discover -s tests -v
-```
-
-The analysis creates five charts and `docs/figures/summary.json`. The output is deterministic for the fixed random seed.
-
-## What the figures show
-
-| Figure | Analysis | OS interpretation to investigate |
-|---|---|---|
-| `01_events_by_service.png` | Event frequency by service | Service activity is not the same as service health |
-| `02_events_over_time.png` | Activity timeline | Possible workload changes or recording artifacts |
-| `03_severity_distribution.png` | Severity frequencies | A high warning count does not establish system failure |
-| `04_errors_over_time.png` | Error-event concentration | Bursts are candidates for investigation |
-| `05_hourly_anomaly_flags.png` | Explicit, simple anomaly heuristic | Threshold flags are not verified faults |
-
-## Real dataset for the final project
-
-Use an independently selected subset of **[Loghub Linux](https://github.com/logpai/loghub/tree/master/Linux)** or **[Loghub OpenStack](https://github.com/logpai/loghub/tree/master/OpenStack)**. Document the exact source URL, version, time span, chosen subset, field extraction assumptions, and any labels. **The included CSV loader is for the illustrative sample**, not a universal raw Loghub parser. The parser must be adapted to the chosen dataset's format and verified on real examples.
-
-Never commit credentials, sensitive system records, private user information, or large raw archives. Cite and link to the authoritative dataset rather than redistributing data.
-
-## Final project checklist
-
-- [ ] At least **two testable research questions**
-- [ ] At least **three analyses/comparisons**
-- [ ] At least **five informative figures or tables**, with units and captions
-- [ ] Dataset source, scope, preprocessing and fields documented
-- [ ] Findings connected to operating-systems concepts and limitations
-- [ ] Reproducible scripts, dependencies, and run instructions
-- [ ] Website report, code repository, and group presentation
-- [ ] Individual contributions identified
-
-Open `docs/index.html` for a **complete, responsive technical report website** with a sidebar, research questions, dataset profile, methods, five figures with interpretations, discussion, learning outcomes, references and reproducibility. `docs/index.md` remains as a plain Markdown alternative. A repository README should make the project easy to navigate, not duplicate the entire report.
-
-## Publishing on GitHub Pages
-
-GitHub Pages can publish the included static HTML website without any website generator: in **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/docs`. After publishing, link your public page from the repository description/README. Verify the actual deployment URL in GitHub Settings; it is not generated by this ZIP file.
-
-## Academic integrity
-
-AI tools may assist with coding and writing, but each team must verify its results, explain its own code, and independently defend its interpretations. Copying this demonstration as a final submission does not satisfy the project requirements.
+Final-Project-Operation-system-website/
+├── README.md                                   # Project documentation and reproduction guide
+├── requirements.txt                            # Python dependencies (pandas, matplotlib)
+├── data/
+│   ├── OpenStack_2k.log                        # Raw 2,000-line Loghub OpenStack dataset
+│   ├── OpenStack_2k.log_structured.csv         # Structured parsed records
+│   └── OpenStack_2k.log_templates.csv          # Extracted event templates (E1–E43)
+├── src/
+│   ├── run_openstack_analysis.py               # Main log parser, metrics generator & SVG chart builder
+│   └── make_tables_5_to_7.py                   # RQ1–RQ3 temporal/component aggregation & PNG figure builder
+├── analysis_results/
+│   ├── table1_dataset_profile.csv              # Dataset line count and 100% parse rate verification
+│   ├── table2_representative_records.csv       # Sample parsed log records
+│   ├── table3_detection_metrics.csv            # Instance-level evaluation metrics (TP/FP/TN/FN)
+│   ├── table4_anomaly_event_sequences.csv      # Event sequence traces for false-positive fluctuations
+│   ├── table5_rq1_timeline.csv                 # Minute-by-minute API vs. Metadata traffic (00:00–00:14)
+│   ├── table6_rq2_vm_resources.csv             # VM & resource component breakdown (933 records)
+│   └── table7_rq3_anomalies.csv                # Warning, HTTP 404, and exception counts (93 unique logs)
+└── docs/
+    ├── index.html                              # Complete interactive GitHub Pages report website
+    ├── index.md                                # Plain Markdown report overview
+    ├── assets/style.css                        # Custom responsive stylesheet & flow pipelines
+    └── figures/                                # Seven generated figures (4 SVG + 3 PNG)
