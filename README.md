@@ -30,12 +30,6 @@ This project investigates 2,000 structured OpenStack Nova log records (`OpenStac
 - **Severity Distribution:** 1,969 `INFO` (98.45%), 31 `WARNING` (1.55%), and 0 `ERROR` (0.00%).
 - **Throughput Baseline:** Average of **133.33 records/min** (ranging from a low of 116 at `00:08` to a peak of 163 at `00:09`).
 
-### Analytical Pipeline
-
-1. **Deterministic Regex & Template Extraction:** Parses `Date`, `Time`, `Pid`, `Level`, `Component`, `ADDR` (`req-<UUID>`), and `Content`, replacing dynamic tokens (UUIDs, IPs, file paths, durations) with `<*>`.
-2. **Component & Payload Classification:** Maps logs into RQ1 (1,060 API & metadata records), RQ2 (933 VM & compute resource records), and RQ3 (93 unique warning, HTTP `404`, and runtime exception records).
-3. **Temporal & Cross-Component Correlation:** Aggregates minute-by-minute activity and aligns timestamps across `nova-api` and `nova-compute` to trace asynchronous race conditions and burst workloads.
-
 ---
 
 ## 3. Results & Analysis Summary
@@ -48,16 +42,7 @@ This project investigates 2,000 structured OpenStack Nova log records (`OpenStac
 
 ---
 
-## 4. Discussion & Key Technical Takeaways
-
-- **Steady Control-Plane Polling vs. Episodic Metadata Bursts:** Background `GET /servers/detail` polling (852 records) creates a predictable operational baseline, whereas guest OS `cloud-init` metadata queries (208 records) spike sharply during VM boot waves.
-- **Tiered Compute & Virtualization Coordination:** OpenStack enforces atomic admission control (`nova.compute.claims`, 168 records) and base-image checks (`imagecache`, 336 records) prior to hypervisor execution (~20s per VM build across `compute.manager` and `libvirt.driver`), continuously reconciling host capacity (`64,172 MB RAM`, `16 vCPUs`) via `resource_tracker`.
-- **Severity Does Not Equal Failure Severity:** Zero records carried an `ERROR` tag, yet 93 abnormal events occurred—highlighting that payload-level inspection and event-template grouping are mandatory in distributed OS monitoring.
-- **Sub-Second Distributed Race Conditions:** Aligning timestamps across `nova-api` and `nova-compute` reveals that delayed network unplug callbacks (`No instances found for any event`, HTTP `404`) occur 1–2 seconds after VM destruction—representing benign asynchronous teardown races rather than service crashes.
-
----
-
-## 5. Repository Structure
+## 4. Repository Structure
 
 ```text
 Final-Project-Operation-system-website/
@@ -87,7 +72,7 @@ Final-Project-Operation-system-website/
 
 ---
 
-## 6. Visualizations (`docs/figures/`)
+## 5. Visualizations (`docs/figures/`)
 
 | Figure | File Name | Format | Section | Analytical Purpose & OS Interpretation |
 | :--- | :--- | :---: | :--- | :--- |
@@ -101,7 +86,7 @@ Final-Project-Operation-system-website/
 
 ---
 
-## 7. Reproduce the Analysis
+## 6. Reproduce the Analysis
 
 Python 3.10 or later is recommended.
 
@@ -124,7 +109,7 @@ python src/make_tables_5_to_7.py
 
 ---
 
-## 8. Team Contributions
+## 7. Team Contributions
 
 | Member Name | Student ID | Primary Responsibilities | Contribution |
 | :--- | :--- | :--- | :---: |
@@ -138,10 +123,8 @@ python src/make_tables_5_to_7.py
 
 ---
 
-## 9. References
+## 8. References
 
 1. **Operating System Concepts (10th Edition):** A. Silberschatz, P. B. Galvin, and G. Gagne, *Operating System Concepts*, 10th ed., Wiley, 2018 (Process Management, Virtualization, and File System Principles)[cite: 11].
 2. **Course Lecture Notes:** Isack Farady, *EEB310 Operating Systems — Chapter 2: System & OS Log Analysis Basics*, Yuan Ze University[cite: 9, 12].
 3. **Loghub (LogPAI):** J. Zhu et al., *"Loghub: A Large Collection of System Log Datasets for AI-driven Log Analytics,"* IEEE ISSRE, 2023. Dataset URL: [https://github.com/logpai/loghub/tree/master/OpenStack](https://github.com/logpai/loghub/tree/master/OpenStack)
-4. **Pandas Documentation:** The pandas development team, *pandas-dev/pandas: Pandas Documentation*, [https://pandas.pydata.org/docs/](https://pandas.pydata.org/docs/)
-5. **Matplotlib Documentation:** J. D. Hunter, *"Matplotlib: A 2D Graphics Environment,"* Computing in Science & Engineering, 2007, [https://matplotlib.org/stable/](https://matplotlib.org/stable/)
