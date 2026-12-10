@@ -263,7 +263,7 @@
   <div class="rq-block" id="rq1-results">
     <h3>2. RQ1 — API &amp; Metadata Request Traffic Over Time (1,060 records / 53.00%)</h3>
     <p>
-       OpenStack processes <strong>852 Nova API requests</strong> (80.38% of RQ1) and <strong>208 metadata service requests</strong> (19.62%) across the 15-minute interval (averaging <strong>70.67 records/min</strong>). While Nova API traffic remains relatively stable (42–67 records/min, avg. 56.80/min) due to continuous status polling, metadata requests arrive in sharp, episodic spikes—surging from 4–6 records/min during idle periods to peaks at <code>00:07</code> (31 requests) and <code>00:09</code> (28 requests) whenever newly booted instances query network configuration and <code>meta_data.json</code>.
+       This analysis examines how OpenStack handles incoming API and metadata requests throughout the 15-minute monitoring window (00:00–00:14). Categorizing the 1,060 request records reveals a clear contrast between the two services: Nova API maintains a steady background polling rhythm of 852 requests (averaging 56.80 requests per minute), whereas Metadata Service traffic (208 requests) behaves in sharp bursts—spiking to 31 requests at 00:07 and 28 requests at 00:09 whenever newly booted virtual machines fetch their initialization configurations.
     </p>
 
     <div class="figure-list">
@@ -363,7 +363,7 @@
   <div class="rq-block" id="rq2-results">
     <h3>3. RQ2 — Virtual Machine Operations &amp; Resource Management (933 records / 46.65%)</h3>
     <p>
-       OpenStack coordinates VM lifecycle execution and compute resource accounting through five specialized compute and virtualization components (averaging <strong>62.20 records/min</strong>, peaking at 76 in <code>00:09</code>). Storage image verification leads compute activity via <code>nova.virt.libvirt.imagecache</code> (336 records / 36.01%), followed by lifecycle orchestration in <code>nova.compute.manager</code> (262 / 28.08%), pre-spawn admission checks in <code>nova.compute.claims</code> (168 / 18.01%), hypervisor execution in <code>nova.virt.libvirt.driver</code> (107 / 11.47%), and periodic capacity audits in <code>nova.compute.resource_tracker</code> (60 / 6.43%).
+       This analysis investigates how OpenStack coordinates virtual machine lifecycles and compute resources across 933 log records from five compute and virtualization components. Rather than relying on a single service, workload is distributed across base-image verification in nova.virt.libvirt.imagecache (336 records), lifecycle orchestration in nova.compute.manager (262 records), pre-spawn capacity validation in nova.compute.claims (168 records), hypervisor execution in nova.virt.libvirt.driver (107 records), and periodic host capacity audits in nova.compute.resource_tracker (60 records).
     </p>
 
     <table>
@@ -481,7 +481,7 @@
   <div class="rq-block" id="rq3-results">
     <h3>4. RQ3 — Warnings, Abnormal &amp; Error Events (93 unique records / 4.65%)</h3>
     <p>
-       Although zero records are logged at <code>ERROR</code> severity, content-aware filtering uncovers <strong>93 unique abnormal records</strong>: <strong>41 HTTP 404 / Not Found</strong> responses, <strong>31 <code>WARNING</code>-level</strong> logs, and <strong>21 HTTP / runtime exceptions</strong>. Notably, 62 of these 93 events (66.67%) are masked under <code>INFO</code> severity, while <code>nova.virt.libvirt.imagecache</code> accounts for nearly all explicit warnings (30 unrecognized base-file warnings) and <code>nova.api.openstack.wsgi</code> / <code>nova.metadata.wsgi.server</code> generate the HTTP <code>404</code> and exception payloads.
+       Rather than relying exclusively on severity labels, this analysis inspects message payloads to uncover subtle operational issues across the OpenStack environment. Although zero records are explicitly tagged as ERROR, content filtering identifies 93 notable events: 41 HTTP 404 / Not Found responses, 31 WARNING-level logs (mostly unrecognized base-image alerts from imagecache), and 21 HTTP or runtime exceptions logged under INFO severity.
     </p>
 
     <table>
@@ -574,9 +574,9 @@
   <div class="insight">
     <span>RQ 1 · TRAFFIC</span>
     <div>
-      <h3>Architectural Decoupling Between Control-Plane APIs and Metadata Bursts</h3>
+      <h3>Separating Control-Plane Polling from Boot Bursts</h3>
       <p>
-        Comparing the <strong>852 Nova API</strong> records against the <strong>208 Metadata Service</strong> records reveals an intentional architectural separation in how OpenStack handles request workloads. External REST API polling (42–67 req/min) maintains continuous state visibility for orchestrators, whereas guest-initiated <code>cloud-init</code> metadata queries arrive in sharp, boot-synchronized bursts (spiking at <code>00:07</code> and <code>00:09</code>). By isolating metadata serving into a dedicated WSGI process (<code>nova.metadata.wsgi.server</code>), OpenStack prevents sudden VM boot waves from saturating control-plane API threads or degrading administrative responsiveness.
+        The contrast between steady Nova API traffic and spiky metadata requests highlights how OpenStack isolates different types of system workloads. Continuous API polling keeps the control plane updated on virtual machine states without causing sudden load spikes, while routing guest initialization queries through a separate metadata service prevents simultaneous VM boot waves from slowing down administrative API operations.
       </p>
     </div>
   </div>
@@ -584,9 +584,9 @@
   <div class="insight">
     <span>RQ 2 · RESOURCES</span>
     <div>
-      <h3>Admission Control and I/O Optimization in VM Lifecycle Management</h3>
+      <h3>Structured Resource Safeguards Before Execution</h3>
       <p>
-        Across the <strong>933 compute and virtualization records</strong>, OpenStack enforces a strict two-stage safeguard before committing hypervisor execution: <code>nova.compute.claims</code> (168 records) performs atomic admission control over host RAM, disk, and vCPUs to prevent resource overcommitment, while <code>nova.virt.libvirt.imagecache</code> (336 records) verifies local base images to eliminate redundant disk and network I/O during repeated VM spawns. Coordinated by <code>nova.compute.manager</code> (262) and <code>libvirt.driver</code> (107), and continuously audited by <code>resource_tracker</code> (60), this pipeline mirrors classic OS resource-scheduling principles—ensuring predictable ~20-second VM provisioning without starving host capacity.
+        Distributing VM lifecycle tasks across five specialized components reflects core operating-system resource-management principles. By checking available RAM, disk, and vCPUs (nova.compute.claims) and verifying cached base images (imagecache) before spawning an instance, OpenStack prevents resource overcommitment and reduces redundant disk I/O—resulting in consistent ~20-second VM build cycles without overloading the host.
       </p>
     </div>
   </div>
@@ -594,9 +594,9 @@
   <div class="insight">
     <span>RQ 3 · ANOMALIES</span>
     <div>
-      <h3>Asynchronous Race Conditions Masked Under INFO Severity</h3>
+      <h3>Hidden Anomalies and Asynchronous Timing Races</h3>
       <p>
-        Although the dataset records <strong>0 raw <code>ERROR</code> entries</strong>, cross-referencing the <strong>93 abnormal events</strong> (41 HTTP <code>404</code>s, 31 <code>WARNING</code>s, and 21 runtime exceptions) exposes how distributed OS services handle concurrency. Rather than indicating service crashes, the <code>INFO</code>-level HTTP <code>404</code> exceptions stem from benign asynchronous race conditions—where delayed network-unplug callbacks arrive seconds after a VM has already been destroyed. This demonstrates that effective cloud log monitoring requires payload-level correlation rather than relying solely on severity thresholds.
+        Finding 93 abnormal events despite zero ERROR logs demonstrates why severity tags alone are insufficient for diagnosing distributed systems. Most INFO-level HTTP 404 and exception records occur when delayed network-cleanup callbacks arrive seconds after a virtual machine has already been destroyed—showing that these anomalies reflect benign asynchronous race conditions rather than service failures.
       </p>
     </div>
   </div>
