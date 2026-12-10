@@ -603,36 +603,37 @@
 </section>
 
 <!-- 07 / WHAT WE LEARNED -->
+<!-- 07 / WHAT WE LEARNED -->
 <section class="report-section" id="learnings">
   <div class="section-kicker">07 / WHAT WE LEARNED</div>
-  <h2>Key technical takeaways</h2>
+  <h2>Key findings &amp; technical takeaways</h2>
 
   <div class="learning-grid">
     <div>
-      <h3>Separating Control-Plane Polling from Boot Bursts</h3>
+      <h3>Client API Polling vs. Guest OS Metadata Bursts</h3>
       <p>
-        OpenStack isolates external administrative traffic from guest OS initialization. External clients and orchestrators generate steady <strong>Nova API</strong> polling (852 records, 42–67 req/min) to monitor server states, whereas guest OS instances trigger sharp <strong>Metadata Service</strong> bursts (208 records, peaking at <code>00:07</code> and <code>00:09</code>) via <code>cloud-init</code>—preventing boot waves from degrading control-plane responsiveness.
+        OpenStack separates external control-plane management from internal guest configuration. External clients and orchestrators generate steady <strong>Nova API</strong> polling (852 records, 42–67 req/min) to monitor server states, whereas the guest OS inside newly booted VMs triggers sharp <strong>Metadata Service</strong> bursts (208 records, peaking at <code>00:07</code> and <code>00:09</code>) via <code>cloud-init</code>—preventing boot waves from slowing down administrative APIs.
       </p>
     </div>
 
     <div>
-      <h3>Tiered VM Lifecycle &amp; Resource Coordination</h3>
+      <h3>Tiered VM Lifecycle &amp; Resource Allocation</h3>
       <p>
-        OpenStack manages VM lifecycles and host capacity (933 records) through a deterministic pipeline: <code>nova.compute.claims</code> (168) enforces atomic RAM/vCPU admission control before execution, <code>imagecache</code> (336) validates local base images to reduce disk I/O, <code>compute.manager</code> (262) and <code>libvirt.driver</code> (107) drive ~20s VM builds, and <code>resource_tracker</code> (60) audits host capacity (64,172 MB RAM, 16 vCPUs).
+        OpenStack manages VM lifecycles and host capacity (933 records) through a strict multi-stage pipeline: <code>nova.compute.claims</code> (168) enforces atomic RAM/vCPU admission control before execution, <code>imagecache</code> (336) validates local base images to cut disk I/O, <code>compute.manager</code> (262) and <code>libvirt.driver</code> (107) drive ~20s VM builds, and <code>resource_tracker</code> (60) audits host capacity (64,172 MB RAM, 16 vCPUs).
       </p>
     </div>
 
     <div>
-      <h3>Root-Cause Clustering Across System Components</h3>
+      <h3>Why Anomalies Cluster in Specific Components</h3>
       <p>
-        Despite <strong>0 raw <code>ERROR</code> logs</strong>, 93 abnormal events cluster in specific components due to two operational patterns: <code>nova.virt.libvirt.imagecache</code> emits 30 of the 31 <code>WARNING</code> logs during periodic base-image checks, while <code>nova-api</code> and <code>nova-compute</code> record HTTP <code>404</code>s (41) and runtime exceptions (21) when delayed network-unplug callbacks arrive 1–2 seconds after a VM has already been destroyed.
+        Despite <strong>0 raw <code>ERROR</code> logs</strong>, 93 abnormal events appear in specific components due to two operational mechanisms: <code>nova.virt.libvirt.imagecache</code> generates 30 of the 31 <code>WARNING</code> logs during routine base-image directory scans, while <code>nova-api</code> and <code>nova-compute</code> record HTTP <code>404</code>s (41) and runtime exceptions (21) when delayed network-unplug callbacks arrive 1–2 seconds after a VM is already destroyed.
       </p>
     </div>
 
     <div>
-      <h3>Avoiding Alert Blindness via Timestamp Correlation</h3>
+      <h3>Log Severity Does Not Equal System Failure</h3>
       <p>
-        Synthesizing our results and discussion reinforces a core OS log-analysis principle: ignoring warnings or relying solely on <code>ERROR</code> severity misses 100% of the 93 anomalies (66.67% of which appear under <code>INFO</code>). Correlating timestamps and event templates across components is essential to distinguish benign asynchronous race conditions from actual service failures.
+        Synthesizing our results and discussion reveals a core operating-system lesson: relying solely on <code>ERROR</code> severity tags misses 100% of the 93 reliability anomalies (66.67% of which are logged under <code>INFO</code>). Accurate cloud diagnosis requires template extraction, payload inspection, and cross-component timestamp correlation to distinguish benign asynchronous race conditions from true service crashes.
       </p>
     </div>
   </div>
