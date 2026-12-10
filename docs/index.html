@@ -574,9 +574,9 @@
   <div class="insight">
     <span>RQ 1 · TRAFFIC</span>
     <div>
-      <h3>Steady Nova API Baseline vs. Burst-Driven Metadata Traffic</h3>
+      <h3>Architectural Decoupling Between Control-Plane APIs and Metadata Bursts</h3>
       <p>
-        Across the 15-minute observation window (<code>00:00</code>–<code>00:14</code> UTC), the <strong>1,060 RQ 1 records</strong> show a clear operational split between control-plane API polling and instance metadata lookups. <strong>Nova API</strong> maintains a relatively steady baseline of roughly 42–67 records per minute (<strong>852 total</strong>), whereas <strong>Metadata Service</strong> traffic (<strong>208 total</strong>) fluctuates sharply—spiking to 31 records at <code>00:07</code> and 28 records at <code>00:09</code> to drive overall RQ 1 peaks of 87 and 86 records per minute. This indicates that background control-plane polling remains predictable, while periodic burst traffic stems primarily from newly booted or reconfigured virtual machines querying initialization metadata.
+        Comparing the <strong>852 Nova API</strong> records against the <strong>208 Metadata Service</strong> records reveals an intentional architectural separation in how OpenStack handles request workloads. External REST API polling (42–67 req/min) maintains continuous state visibility for orchestrators, whereas guest-initiated <code>cloud-init</code> metadata queries arrive in sharp, boot-synchronized bursts (spiking at <code>00:07</code> and <code>00:09</code>). By isolating metadata serving into a dedicated WSGI process (<code>nova.metadata.wsgi.server</code>), OpenStack prevents sudden VM boot waves from saturating control-plane API threads or degrading administrative responsiveness.
       </p>
     </div>
   </div>
@@ -584,9 +584,9 @@
   <div class="insight">
     <span>RQ 2 · RESOURCES</span>
     <div>
-      <h3>Image Caching and Tiered Compute Resource Coordination</h3>
+      <h3>Admission Control and I/O Optimization in VM Lifecycle Management</h3>
       <p>
-        Analysis of the <strong>933 VM operation and resource management records</strong> shows that compute activity is concentrated in image preparation and virtualization execution, led by <code>nova.virt.libvirt.imagecache</code> (<strong>336 records</strong>) and <code>nova.virt.libvirt.driver</code> (<strong>107 records</strong>). Alongside <code>nova.compute.manager</code> (<strong>262 records</strong>), OpenStack pairs pre-execution admission checks in <code>nova.compute.claims</code> (<strong>168 records</strong>) with host capacity accounting in <code>nova.compute.resource_tracker</code> (<strong>60 records</strong>), demonstrating a structured pipeline that balances rapid instance provisioning against host resource safety.
+        Across the <strong>933 compute and virtualization records</strong>, OpenStack enforces a strict two-stage safeguard before committing hypervisor execution: <code>nova.compute.claims</code> (168 records) performs atomic admission control over host RAM, disk, and vCPUs to prevent resource overcommitment, while <code>nova.virt.libvirt.imagecache</code> (336 records) verifies local base images to eliminate redundant disk and network I/O during repeated VM spawns. Coordinated by <code>nova.compute.manager</code> (262) and <code>libvirt.driver</code> (107), and continuously audited by <code>resource_tracker</code> (60), this pipeline mirrors classic OS resource-scheduling principles—ensuring predictable ~20-second VM provisioning without starving host capacity.
       </p>
     </div>
   </div>
@@ -594,9 +594,9 @@
   <div class="insight">
     <span>RQ 3 · ANOMALIES</span>
     <div>
-      <h3>Zero Raw ERROR Logs Masking 404 and Runtime Anomalies</h3>
+      <h3>Asynchronous Race Conditions Masked Under INFO Severity</h3>
       <p>
-        Although the dataset contains <strong>0 <code>Raw Level: ERROR</code></strong> entries, examining abnormal and warning categories uncovers <strong>93 notable events</strong>—comprising <strong>41 HTTP 404 / Not Found</strong> responses, <strong>31 <code>WARNING</code> Level</strong> logs, and <strong>21 HTTP / Runtime Exception</strong> events. This confirms a critical log-analysis insight: relying solely on <code>ERROR</code>-level severity tags overlooks recurring resource lookup misses (404) and handled runtime exceptions, making multi-category and payload-level inspection essential for accurate fault diagnosis.
+        Although the dataset records <strong>0 raw <code>ERROR</code> entries</strong>, cross-referencing the <strong>93 abnormal events</strong> (41 HTTP <code>404</code>s, 31 <code>WARNING</code>s, and 21 runtime exceptions) exposes how distributed OS services handle concurrency. Rather than indicating service crashes, the <code>INFO</code>-level HTTP <code>404</code> exceptions stem from benign asynchronous race conditions—where delayed network-unplug callbacks arrive seconds after a VM has already been destroyed. This demonstrates that effective cloud log monitoring requires payload-level correlation rather than relying solely on severity thresholds.
       </p>
     </div>
   </div>
