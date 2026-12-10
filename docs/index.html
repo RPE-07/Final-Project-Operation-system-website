@@ -609,7 +609,6 @@
 
   <div class="learning-grid">
     <div>
-      <b>01</b>
       <h3>Separating Control-Plane Polling from Boot Bursts</h3>
       <p>
         OpenStack isolates external administrative traffic from guest OS initialization. External clients and orchestrators generate steady <strong>Nova API</strong> polling (852 records, 42–67 req/min) to monitor server states, whereas guest OS instances trigger sharp <strong>Metadata Service</strong> bursts (208 records, peaking at <code>00:07</code> and <code>00:09</code>) via <code>cloud-init</code>—preventing boot waves from degrading control-plane responsiveness.
@@ -617,7 +616,6 @@
     </div>
 
     <div>
-      <b>02</b>
       <h3>Tiered VM Lifecycle &amp; Resource Coordination</h3>
       <p>
         OpenStack manages VM lifecycles and host capacity (933 records) through a deterministic pipeline: <code>nova.compute.claims</code> (168) enforces atomic RAM/vCPU admission control before execution, <code>imagecache</code> (336) validates local base images to reduce disk I/O, <code>compute.manager</code> (262) and <code>libvirt.driver</code> (107) drive ~20s VM builds, and <code>resource_tracker</code> (60) audits host capacity (64,172 MB RAM, 16 vCPUs).
@@ -625,7 +623,6 @@
     </div>
 
     <div>
-      <b>03</b>
       <h3>Root-Cause Clustering Across System Components</h3>
       <p>
         Despite <strong>0 raw <code>ERROR</code> logs</strong>, 93 abnormal events cluster in specific components due to two operational patterns: <code>nova.virt.libvirt.imagecache</code> emits 30 of the 31 <code>WARNING</code> logs during periodic base-image checks, while <code>nova-api</code> and <code>nova-compute</code> record HTTP <code>404</code>s (41) and runtime exceptions (21) when delayed network-unplug callbacks arrive 1–2 seconds after a VM has already been destroyed.
@@ -633,7 +630,6 @@
     </div>
 
     <div>
-      <b>04</b>
       <h3>Avoiding Alert Blindness via Timestamp Correlation</h3>
       <p>
         Synthesizing our results and discussion reinforces a core OS log-analysis principle: ignoring warnings or relying solely on <code>ERROR</code> severity misses 100% of the 93 anomalies (66.67% of which appear under <code>INFO</code>). Correlating timestamps and event templates across components is essential to distinguish benign asynchronous race conditions from actual service failures.
