@@ -1,0 +1,16 @@
+﻿Source,LineId,Date,Time,Pid,Level,Component,InstanceId,GroundTruth,Template
+Sample_2k,1,2017-05-16,00:00:00.008,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,2,2017-05-16,00:00:00.272,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,3,2017-05-16,00:00:01.551,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,4,2017-05-16,00:00:01.813,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,5,2017-05-16,00:00:03.091,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,6,2017-05-16,00:00:03.358,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,7,2017-05-16,00:00:04.500,2931,INFO,nova.compute.manager,b9000564-fe1a-409b-b8cc-1e88b294cd1d,Normal,[instance: <*>] VM Started (Lifecycle Event)
+Sample_2k,8,2017-05-16,00:00:04.562,2931,INFO,nova.compute.manager,b9000564-fe1a-409b-b8cc-1e88b294cd1d,Normal,[instance: <*>] VM Paused (Lifecycle Event)
+Sample_2k,9,2017-05-16,00:00:04.693,2931,INFO,nova.compute.manager,b9000564-fe1a-409b-b8cc-1e88b294cd1d,Normal,[instance: <*>] During sync_power_state the instance has a pending task (spawning). Skip.
+Sample_2k,10,2017-05-16,00:00:04.789,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,11,2017-05-16,00:00:05.060,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"
+Sample_2k,12,2017-05-16,00:00:05.185,2931,INFO,nova.virt.libvirt.imagecache,0673dd71-34c5-4fbb-86c4-40623fbe45b4,Normal,image <*> at (<*>): checking
+Sample_2k,13,2017-05-16,00:00:05.186,2931,INFO,nova.virt.libvirt.imagecache,0673dd71-34c5-4fbb-86c4-40623fbe45b4,Normal,"image <*> at (<*>): in use: on this node <*> local, <*> on other nodes sharing this instance storage"
+Sample_2k,14,2017-05-16,00:00:05.367,2931,INFO,nova.virt.libvirt.imagecache,,Normal,Active base files: <*>
+Sample_2k,15,2017-05-16,00:00:06.321,25746,INFO,nova.osapi_compute.wsgi.server,,Normal,"<*> ""GET <*> HTTP<*>"" status: <*> len: <*> time: <*>"

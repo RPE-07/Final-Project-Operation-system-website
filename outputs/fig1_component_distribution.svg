@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="34" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827">Figure 1. Top 10 OpenStack Components by Log Event Count</text>
+<text x="24" y="56" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Total parsed logs: 2,000 | Unique components: 10</text>
+<line x1="300" y1="80" x2="300" y2="420" stroke="#9ca3af" stroke-width="1"/>
+<line x1="300" y1="420" x2="850" y2="420" stroke="#9ca3af" stroke-width="1"/>
+<text x="290" y="101.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.osapi_compute.wsgi.server</text>
+<rect x="300" y="86.0" width="550.0" height="22.1" fill="#2563eb" rx="3"/>
+<text x="858.0" y="101.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">809</text>
+<text x="290" y="135.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.virt.libvirt.imagecache</text>
+<rect x="300" y="120.0" width="228.4" height="22.1" fill="#2563eb" rx="3"/>
+<text x="536.4" y="135.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">336</text>
+<text x="290" y="169.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.compute.manager</text>
+<rect x="300" y="153.9" width="178.1" height="22.1" fill="#2563eb" rx="3"/>
+<text x="486.1" y="169.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">262</text>
+<text x="290" y="203.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.metadata.wsgi.server</text>
+<rect x="300" y="187.9" width="141.4" height="22.1" fill="#2563eb" rx="3"/>
+<text x="449.4" y="203.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">208</text>
+<text x="290" y="237.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.compute.claims</text>
+<rect x="300" y="221.9" width="114.2" height="22.1" fill="#2563eb" rx="3"/>
+<text x="422.2" y="237.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">168</text>
+<text x="290" y="271.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.virt.libvirt.driver</text>
+<rect x="300" y="255.9" width="72.7" height="22.1" fill="#2563eb" rx="3"/>
+<text x="380.7" y="271.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">107</text>
+<text x="290" y="305.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.compute.resource_tracker</text>
+<rect x="300" y="289.9" width="40.8" height="22.1" fill="#2563eb" rx="3"/>
+<text x="348.8" y="305.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">60</text>
+<text x="290" y="339.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.api.openstack.compute.server_exter...</text>
+<rect x="300" y="323.9" width="15.0" height="22.1" fill="#2563eb" rx="3"/>
+<text x="323.0" y="339.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">22</text>
+<text x="290" y="373.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.api.openstack.wsgi</text>
+<rect x="300" y="357.9" width="14.3" height="22.1" fill="#2563eb" rx="3"/>
+<text x="322.3" y="373.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">21</text>
+<text x="290" y="407.0" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#1f2937">nova.scheduler.host_manager</text>
+<rect x="300" y="391.9" width="4.8" height="22.1" fill="#2563eb" rx="3"/>
+<text x="312.8" y="407.0" font-family="Arial, sans-serif" font-size="11" fill="#111827">7</text>
+<text x="575.0" y="464" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#374151">Log Event Count (events)</text>
+</svg>
